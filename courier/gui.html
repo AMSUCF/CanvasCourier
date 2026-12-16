@@ -312,10 +312,14 @@ html[data-calm] .marquee-track { display: block; } html[data-calm] .marquee-trac
     <span aria-hidden="true">[</span>
     <a href="/guide" target="_blank" rel="noopener">&lt;&lt; The Guide</a><span aria-hidden="true">|</span>
     <a href="/format" target="_blank" rel="noopener">Every setting, explained</a><span aria-hidden="true">|</span>
+    <a href="/changes" target="_blank" rel="noopener">What's new</a><span aria-hidden="true">|</span>
     <button type="button" id="quit">Shut down &gt;&gt;</button>
     <span aria-hidden="true">]</span>
   </div>
   <p>This page lives on this computer only. It reads the course folder, and keeps its notes on what it has sent in that folder's <code>.courier</code> drawer. Changes made by hand in Canvas are not seen here.</p>
+  <!-- which copy this is, and where newer ones are. A plain link: the page
+       itself never looks anything up on the internet. -->
+  <p id="version" hidden>You have <b>Course Courier <span id="version-n"></span></b>. <a id="version-link" target="_blank" rel="noopener noreferrer">Is there a newer one?</a></p>
   <div class="buttons88" aria-hidden="true">
     <div class="b88 a">Best viewed with a cup of tea</div>
     <div class="b88 b">100% pigeon powered</div>
@@ -558,6 +562,11 @@ function render() {
   renderLists();
   renderSide();
   renderRun();
+  if (S.version) {
+    $('version-n').textContent = S.version;
+    $('version-link').href = S.releases;
+    $('version').hidden = false;
+  }
   const sign = document.querySelector('#verdict .sign')?.textContent || 'WeLcOmE tO CoUrSe CoUrIeR';
   const text = `~*~ ${sign} ~*~ Edit a file, press a button, watch it fly ~*~ This tool never deletes anything in Canvas ~*~ Parcels delivered so far: ${S.deliveries} ~*~`;
   if ($('marquee').dataset.text !== text) {

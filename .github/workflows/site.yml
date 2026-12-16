@@ -1,0 +1,71 @@
+# Builds the site (tools/build_site.py) and puts it on GitHub Pages.
+#
+# It runs when something the site is made from changes on main, and the
+# Release workflow starts it after a release, so that the Download box
+# offers the new version.
+#
+# One-time set-up, in the repository's Settings > Pages: under "Build and
+# deployment", choose Source: GitHub Actions.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tools/build_site.py"
+      - "GUIDE.md"
+      - "FORMAT.md"
+      - "CHANGELOG.md"
+      - "courier/__init__.py"
+      - "courier/gui.html"
+      - "courier/render.py"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install what the builder needs
+        run: python -m pip install -r requirements.txt
+      - name: Which release is the newest?
+        id: newest
+        # empty when there is none yet: the site then says so
+        run: echo "tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+      - name: Build the site
+        run: python tools/build_site.py _site --release "${{ steps.newest.outputs.tag }}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

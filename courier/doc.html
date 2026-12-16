@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Course Courier: __TITLE__</title>
-<!-- The Guide and the settings reference, shown as a page: gui.py pours the
-     Markdown file (GUIDE.md or FORMAT.md) into the window below. -->
+<!-- The Guide, the settings reference and the list of what is new, shown as
+     a page: gui.py pours the Markdown file (GUIDE.md, FORMAT.md or
+     CHANGELOG.md) into the window below. -->
 <script nonce="__NONCE__">
 try { if (localStorage.getItem('course-courier-calm') === '1') document.documentElement.setAttribute('data-calm', ''); } catch (e) {}
 </script>
@@ -54,7 +55,7 @@ html[data-calm] * { animation: none !important; }
 <hr class="rule">
 <main class="win">
   <div class="win-title">Notepad - __TITLE__</div>
-  <nav class="menu" aria-label="Pages"><a href="/guide">The Guide</a><a href="/format">Every setting, explained</a></nav>
+  <nav class="menu" aria-label="Pages"><a href="/guide">The Guide</a><a href="/format">Every setting, explained</a><a href="/changes">What's new</a></nav>
   <article class="paper">
 __BODY__
   </article>

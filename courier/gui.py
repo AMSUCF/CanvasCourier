@@ -35,6 +35,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from . import RELEASES, __version__
 from . import canvas_session, changes, deploy, fileio, render, store, workspace
 from . import course as C
 from .files import content_type
@@ -47,7 +48,10 @@ LOCK = ".courier-page.json"         # where a running copy can be found
 UPLOADS = ".uploads"                # exports on their way in; emptied at start and end
 MAX_LINES = 4000
 MAX_UPLOAD = 20 * 1024 ** 3         # bytes: a course with a lot of video
-DOCS = {"/guide": "GUIDE.md", "/format": "FORMAT.md"}
+# the tool's own reading, shown as pages: address -> (file, its title)
+DOCS = {"/guide": ("GUIDE.md", "The Guide"),
+        "/format": ("FORMAT.md", "Every setting, explained"),
+        "/changes": ("CHANGELOG.md", "What's new")}
 
 
 class Job:
@@ -182,7 +186,8 @@ class App:
 
     def status(self, publish: bool | None) -> dict:
         root = self.root()
-        out = {"app": APP, "stage": "ready", "problem": None, "units": [], "advice": None,
+        out = {"app": APP, "version": __version__, "releases": RELEASES,
+               "stage": "ready", "problem": None, "units": [], "advice": None,
                "publish": publish, "last_publish": None, "notes": [],
                "job": self.job.view(10 ** 9) if self.job else None,
                "courses": workspace.known(), "current": str(root) if root else None,
@@ -566,15 +571,17 @@ def _flag(query: dict, name: str) -> bool | None:
     return {"1": True, "0": False}.get(value)
 
 
-def _doc_html(name: str, nonce: str) -> bytes:
-    """GUIDE.md or FORMAT.md as a page."""
+def _doc_html(name: str, title: str, nonce: str) -> bytes:
+    """One of the Markdown files in DOCS, as a page."""
     from markdown_it import MarkdownIt
     text = (HERE.parent / name).read_text(encoding="utf-8")
     body = MarkdownIt("commonmark", {"html": False}).enable("table").render(text)
     body = render._heading_ids(body)
-    body = re.sub(r'href="(?:\./)?(GUIDE|FORMAT)\.md(#[^"]*)?"',
-                  lambda m: f'href="/{m.group(1).lower()}{m.group(2) or ""}"', body)
-    title = "The Guide" if name == "GUIDE.md" else "Every field"
+    # a link from one of them to another goes to that one's page
+    where = {file: address for address, (file, _) in DOCS.items()}
+    body = re.sub(r'href="(?:\./)?([A-Z]+\.md)(#[^"]*)?"',
+                  lambda m: (f'href="{where[m.group(1)]}{m.group(2) or ""}"'
+                             if m.group(1) in where else m.group(0)), body)
     page = DOC_PAGE.read_text(encoding="utf-8")
     return (page.replace("__NONCE__", nonce).replace("__TITLE__", title)
             .replace("__BODY__", body)).encode("utf-8")
@@ -653,7 +660,7 @@ class Handler(BaseHTTPRequestHandler):
             nonce = secrets.token_urlsafe(16)
             try:
                 if path in DOCS:
-                    html = _doc_html(DOCS[path], nonce)
+                    html = _doc_html(*DOCS[path], nonce)
                 else:
                     html = PAGE.read_text(encoding="utf-8").replace(
                         "__NONCE__", nonce).encode("utf-8")

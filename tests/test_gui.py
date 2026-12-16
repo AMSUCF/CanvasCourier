@@ -149,8 +149,19 @@ def test_the_guide_and_the_reference_are_pages(page):
     assert '<h2 id="start-it-up">Start it up</h2>' in html
     assert 'href="/format"' in html and "FORMAT.md" not in html.split("<article")[1]
     assert 'href="#what-this-is"' in html
+    assert 'href="/changes"' in html and "CHANGELOG.md" not in html.split("<article")[1]
     code, html = page.call("/format", key=None)
     assert code == 200 and "<code>course.yml</code>" in html and "<table>" in html
+    code, html = page.call("/changes", key=None)
+    assert code == 200 and f"[{gui.__version__}]</h2>" in html
+    assert "<title>Course Courier: What's new</title>" in html
+
+
+def test_the_page_says_which_version_it_is(page):
+    s = page.status()
+    assert s["version"] == gui.__version__ and s["releases"].startswith("https://github.com/")
+    _, html = page.call("/", key=None)
+    assert 'id="version-link"' in html and s["releases"] not in html   # set by the script
 
 
 def test_every_link_in_the_guide_leads_somewhere(page):

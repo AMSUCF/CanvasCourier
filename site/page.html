@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Courier: {{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="../pigeon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<!-- One of the long pages of Course Courier's site: tools/build_site.py
+     pours a Markdown file from the repository ({{source}}) into the window
+     below. The same file is shown inside the tool itself. -->
+<script>
+try { if (localStorage.getItem('course-courier-calm') === '1') document.documentElement.setAttribute('data-calm', ''); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the page</a>
+<header class="mast small">
+  <a href="../" aria-label="Course Courier: the front page">{{pigeon}}</a>
+  <p class="brand"><a href="../" aria-hidden="true" tabindex="-1">{{logo}}</a></p>
+  <p class="tagline">~*~ {{title}} ~*~</p>
+</header>
+<hr class="rule">
+<div class="doc">
+  <main class="win" id="content">
+    <div class="win-title"><span class="t">Notepad - {{title}}</span><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <nav class="menu" aria-label="This site">{{menu}}</nav>
+    <article class="paper">
+{{body}}
+    </article>
+  </main>
+</div>
+<hr class="rule">
+<footer class="bottom">
+  <div class="webring" role="navigation" aria-label="More">
+    <span aria-hidden="true">[</span>
+    <a href="../">&lt;&lt; The front page</a><span aria-hidden="true">|</span>
+    <a href="../#download">Download</a><span aria-hidden="true">|</span>
+    <a href="{{repo}}">GitHub &gt;&gt;</a>
+    <span aria-hidden="true">]</span>
+  </div>
+  <p>This page is <a href="{{repo}}/blob/main/{{source}}"><code>{{source}}</code></a> from the tool's own folder, dressed up.</p>
+</footer>
+</body>
+</html>

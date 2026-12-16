@@ -20,6 +20,7 @@ stands on its own.
 - [Draft, Published and "Open to students"](#draft-published-and-open-to-students)
 - [Signing in, and what is kept where](#signing-in-and-what-is-kept-where)
 - [The command line (optional)](#the-command-line-optional)
+- [A newer version](#a-newer-version)
 - [When something goes wrong](#when-something-goes-wrong)
 - [What it does not do](#what-it-does-not-do)
 
@@ -56,6 +57,12 @@ Three promises it keeps:
 ---
 
 ## Start it up
+
+**Get the tool.** Download the newest zip from
+[the Course Courier site](https://amsucf.github.io/CanvasManager/#download)
+and unzip it somewhere you will find it again (your Documents folder is
+fine). The folder that comes out, `course-courier-` and a number, *is* the
+tool: everything below happens inside it.
 
 You need two things on your computer:
 
@@ -518,6 +525,35 @@ write `start.bat` where this says `./start.sh`):
 Each command is its own short run of the program, and a sign-in lasts only
 as long as the run that asked for it. So, typed, every `send` opens the
 sign-in window, unless **Stay signed in** is on.
+
+---
+
+## A newer version
+
+The version you have is written at the bottom of the tool's page, with a
+link, *Is there a newer one?* (The tool never looks that up by itself: it
+talks to nothing but your school's Canvas.)
+
+To move to a newer one:
+
+1. **Shut down** the Courier.
+2. **Download the new zip** and unzip it beside the old folder. You now have
+   two folders, an old one and a new one.
+3. **Move your `courses` folder** from the old folder into the new one. That
+   is where imported and new courses live. (A course you keep somewhere
+   else, in Dropbox say, stays where it is: use **Open a course folder** in
+   the new copy.)
+4. **Start the new one.** Each course remembers for itself which Canvas
+   course it goes to and what was last sent (in its `.courier` drawer), so
+   nothing has to be sent again.
+5. When you are happy, delete the old folder.
+
+What stays behind is small: the count of parcels delivered, the list of
+folders you had opened, and whether **Stay signed in** was ticked. To bring
+those too, copy the file `.courier-settings.json` across. (Its name starts
+with a dot, so a Mac hides it: press Cmd+Shift+. in Finder to see it.)
+
+[What's new](CHANGELOG.md) lists what changed in each version.
 
 ---
 

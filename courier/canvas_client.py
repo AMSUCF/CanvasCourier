@@ -16,8 +16,10 @@ from urllib.parse import unquote, urlsplit
 import requests
 from requests.cookies import create_cookie
 
+from . import __version__
+
 # Canvas turns away requests that don't say what is making them
-USER_AGENT = f"CourseCourier/0.1 python-requests/{requests.__version__}"
+USER_AGENT = f"CourseCourier/{__version__} python-requests/{requests.__version__}"
 # seconds: (to connect, between bytes of an answer)
 TIMEOUT = (15, 120)
 # the first number also bounds each stall while a file's body is being sent,

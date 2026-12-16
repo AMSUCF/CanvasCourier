@@ -2,3 +2,17 @@
 *.bat text eol=crlf
 *.sh text eol=lf
 *.command text eol=lf
+*.png binary
+*.pdf binary
+
+# Left out of the download (tools/release.py, and GitHub's own "Source code"
+# archives): what only someone working on the tool needs.
+/.github          export-ignore
+/tests            export-ignore
+/tools            export-ignore
+/site             export-ignore
+/.gitattributes   export-ignore
+/pytest.ini       export-ignore
+/requirements-dev.txt export-ignore
+/RELEASING.md     export-ignore
+/CLAUDE.md        export-ignore

@@ -21,3 +21,8 @@ courses/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# --- Made by the tools -------------------------------------------------------
+# The download (tools/release.py zip) and the site (tools/build_site.py).
+dist/
+_site/

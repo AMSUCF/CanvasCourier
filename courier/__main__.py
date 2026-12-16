@@ -25,6 +25,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
+
 
 def _course(args) -> Path:
     from . import workspace
@@ -152,6 +154,7 @@ def _new(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m courier", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", action="version", version=f"Course Courier {__version__}")
     ap.add_argument("--course", metavar="FOLDER",
                     help="the course folder to work on (default: the one that is open)")
     sub = ap.add_subparsers(dest="cmd")
