@@ -51,6 +51,15 @@ class Tab:
             "window.__errors = [];"
             "addEventListener('error', e => __errors.push(e.message));"
             "addEventListener('unhandledrejection', e => __errors.push(String(e.reason)));")})
+        # The page keeps still for people who asked their computer for less
+        # motion, and some computers (GitHub's Macs) ask for that. So the
+        # tests say which they mean, rather than inherit it.
+        self.motion("no-preference")
+
+    def motion(self, wanted):
+        """Act as a computer set to "no-preference" or to "reduce" motion."""
+        self.dev.call("Emulation.setEmulatedMedia", {"features": [
+            {"name": "prefers-reduced-motion", "value": wanted}]})
 
     def go(self, url):
         self.dev.call("Page.navigate", {"url": url})
@@ -215,3 +224,15 @@ def test_the_guide_opens_and_calm_mode_stops_the_show(page, tab):
     tab.go(gui.app_url(page.app))                             # and it is remembered
     tab.says("Where should this course go?")
     assert tab.js(moving) == "none"
+
+
+def test_a_computer_that_asks_for_less_motion_gets_a_still_page(page, tab):
+    """Without anyone pressing Calm mode: the computer's own setting is enough."""
+    moving = "getComputedStyle(document.querySelector('.marquee-track')).animationName"
+    tab.motion("reduce")
+    tab.go(gui.app_url(page.app))
+    tab.says("Where should this course go?")
+    assert tab.js(moving) == "none"
+    assert tab.js("document.querySelector('#calm').getAttribute('aria-pressed')") == "false"
+    tab.motion("no-preference")
+    assert tab.js(moving) == "marquee-scroll"
