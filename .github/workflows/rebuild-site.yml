@@ -1,0 +1,31 @@
+# Asks GitHub to build the site again. Nothing in the repository changes.
+#
+# GitHub builds the site whenever main changes, but not when a release is
+# published, and the site's Download button is worked out while it is
+# built. So the Release workflow asks for a rebuild after each release, the
+# same way this does.
+#
+# Run this by hand if the Download button ever lags behind the newest
+# release: Actions > Rebuild the site > Run workflow.
+name: Rebuild the site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # once, whenever this file itself changes: to show that it still works
+    paths: [".github/workflows/rebuild-site.yml"]
+
+permissions:
+  pages: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Ask for the site to be built again
+        run: gh api -X POST "repos/$GH_REPO/pages/builds"
