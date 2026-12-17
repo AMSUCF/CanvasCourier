@@ -47,6 +47,14 @@ download. Nothing is broken: the site goes on offering the last release that
 has one. Delete that release *and its tag* on GitHub, set the number (step
 2), and publish it again.
 
+**Taking a release back.** Deleting a release on GitHub leaves its tag
+behind, and the tag is what stops the same number being released again. So
+it is two steps:
+
+1. On the **Releases** page, open the release and press the bin (*Delete*).
+2. Still on the Releases page, switch from *Releases* to **Tags**, and
+   delete the tag of the same name there (the three dots beside it).
+
 ## Trying it first, on your own computer
 
 ```sh
@@ -89,6 +97,12 @@ should not have it either). `tests/test_site.py` fails until it has one.
 
 The Download box offers the newest release that has its zip attached. A
 release without one, such as one whose workflow failed, is passed over.
+
+Which release that is gets worked out while the site is built, and GitHub
+does not build the site again just because a release was published. The
+*Release* workflow asks for that itself, as its last step. If the button
+ever lags behind the newest release, ask by hand: *Actions → Rebuild the
+site → Run workflow*. It changes nothing in the repository.
 
 ### Looking at it before it is published
 

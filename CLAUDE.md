@@ -58,6 +58,9 @@ Courier** everywhere a person reads (the page, the guide, the site, the zip).
   site with GitHub's own gems (`site/Gemfile`; skipped without Ruby, never
   on GitHub) and follows every link. Its Liquid must stay within what
   GitHub Pages runs (Jekyll 3, the whitelisted plugins, no custom ones).
+  The Download box is worked out at build time from the repository's
+  releases, so the Release workflow ends by asking Pages for a rebuild;
+  `rebuild-site.yml` does only that, for running by hand.
 - **The site looks like the tool**: the same fonts, colours, windows,
   stamps, counter and tips as `courier/gui.html`. When the page's look
   changes, change `site/style.css` with it, take the pictures again
