@@ -107,3 +107,6 @@ exclude:
   - start.sh
   - site/Gemfile
   - site/Gemfile.lock
+  # where Ruby's own tools may leave things when the site is built elsewhere
+  - vendor
+  - node_modules
