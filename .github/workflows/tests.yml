@@ -45,6 +45,32 @@ jobs:
       - name: Run the tests
         run: python -m pytest -ra
 
+  site:
+    # The site is built by GitHub Pages itself, from main. This builds it
+    # the same way (GitHub's own gems, from site/Gemfile) and checks what
+    # comes out: every link, and what the Download box offers.
+    name: The site, built as GitHub Pages builds it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUNDLE_GEMFILE: site/Gemfile
+      REQUIRE_JEKYLL: "1"       # here, not being able to build is a failure
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install what the tests need
+        run: python -m pip install -r requirements-dev.txt
+      - name: Build the site and check it
+        run: python -m pytest tests/test_site.py -ra
+
   launchers:
     # The files people double-click: each must set itself up from nothing
     # and run the tool. `check` reads the sample course and stops.

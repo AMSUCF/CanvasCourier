@@ -36,19 +36,33 @@ Courier** everywhere a person reads (the page, the guide, the site, the zip).
   `CANVAS_BROWSER` names the browser if it is not found). The pretend Canvas
   is only as good as our understanding of the real one: when the two
   differ, fix the pretend one and add a test.
-- **One version number**, in `courier/__init__.py`. A release needs a
-  matching `## [X.Y.Z]` section in `CHANGELOG.md`. `RELEASING.md` has the
-  steps; `tools/release.py` and `.github/workflows/release.yml` carry them
-  out. Do not tag or release unless asked.
+- **One version number**, in `courier/__init__.py`: two numbers, or three
+  for a release that only fixes something (`1.0`, `1.1`, `1.1.1`). A release
+  needs a matching `## [X.Y]` section in `CHANGELOG.md` and the tag `vX.Y`.
+  `RELEASING.md` has the steps; `tools/release.py` and
+  `.github/workflows/release.yml` carry them out. Do not tag or release
+  unless asked. Releases are usually published by hand on GitHub's Releases
+  page; the workflow then attaches the zip, so it must keep working for a
+  release that already exists.
 - **The download** is `git archive` of the last commit, less whatever
-  `.gitattributes` marks `export-ignore`. A new top-level file or folder
-  that people who only use the tool do not need gets a line there;
-  `tests/test_release.py` checks the zip.
-- **The site** (`site/`, built by `tools/build_site.py`, published by
-  `.github/workflows/site.yml`) takes its long pages from `GUIDE.md`,
-  `FORMAT.md` and `CHANGELOG.md`: change those, not copies. Its pictures
-  come from `tools/screenshots.py`; take them again when the page's look
-  changes. `tests/test_site.py` checks every link.
+  `.gitattributes` marks `export-ignore`. `tests/test_release.py` checks the
+  zip.
+- **The site** is built by GitHub Pages itself, from `main` (Settings >
+  Pages > Deploy from a branch; Jekyll). There is no build step of ours:
+  what is in `main` is what is published. `_config.yml` says what the site
+  is made of (`site/`, plus `GUIDE.md`, `FORMAT.md` and `CHANGELOG.md` as
+  its long pages: change those, not copies) and, under `exclude`, what is
+  not. **A new file or folder at the top of the repository needs a line in
+  `exclude`** (or it is published) and, if the download should not carry
+  it, in `.gitattributes`. `tests/test_site.py` checks both, builds the
+  site with GitHub's own gems (`site/Gemfile`; skipped without Ruby, never
+  on GitHub) and follows every link. Its Liquid must stay within what
+  GitHub Pages runs (Jekyll 3, the whitelisted plugins, no custom ones).
+- **The site looks like the tool**: the same fonts, colours, windows,
+  stamps, counter and tips as `courier/gui.html`. When the page's look
+  changes, change `site/style.css` with it, take the pictures again
+  (`tools/screenshots.py`) and redraw the logo if its dots changed
+  (`tools/site_art.py`).
 - **Launchers.** `start.bat` keeps CRLF line endings, `start.sh` and
   `start.command` LF and their executable bit. The launchers and the tool
   itself use only Python and what `requirements.txt` lists.

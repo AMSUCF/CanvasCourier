@@ -1,0 +1,18 @@
+{%- comment -%}
+  The Download box: the newest release, or the truth that there is none
+  yet. site/_includes/newest-release.html has already worked out which.
+{%- endcomment -%}
+{%- if offer %}
+      <div class="get">
+        <a class="btn big primary" href="{{ offer | escape }}">Download Course Courier {{ offer_number | escape }} <span aria-hidden="true">⇩</span></a>
+        <small>A small zip file. <a href="{{ '/changes/' | relative_url }}">What is new in it</a> ·
+          <a href="{{ site.source_url }}/releases">every release</a></small>
+      </div>
+{%- else %}
+      <p class="sign cyan">The first release is still being packed.</p>
+      <div class="get">
+        <a class="btn big" href="{{ site.source_url }}">See the source on GitHub</a>
+        <small>There is nothing to download yet. When there is, it will be here, and on the
+          <a href="{{ site.source_url }}/releases">releases page</a>.</small>
+      </div>
+{%- endif %}

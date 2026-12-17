@@ -3,11 +3,11 @@
 Every release is listed here, newest first. The version you have is at the
 bottom of the tool's page, and `python -m courier --version` prints it.
 
-The numbers go *big change* . *new thing* . *fix*. While the first number is
-0 the tool is young: try a new version on a practice course before a live
-one.
+The numbers go *big change* . *new thing*, with a third now and then for a
+release that only fixes something. The tool is young: try a new version on
+a practice course before a live one.
 
-## [0.1.0]
+## [1.0]
 
 The first release.
 

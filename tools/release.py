@@ -1,9 +1,9 @@
 """What a release of Course Courier is made from.
 
     python tools/release.py check          the version and the changelog agree
-    python tools/release.py check v0.1.0   ... and so does this tag
+    python tools/release.py check v1.0     ... and so does this tag
     python tools/release.py notes          this version's part of CHANGELOG.md
-    python tools/release.py zip [FOLDER]   course-courier-X.Y.Z.zip (default: dist/)
+    python tools/release.py zip [FOLDER]   course-courier-X.Y.zip (default: dist/)
 
 The version is written once, in courier/__init__.py. The zip is what people
 download: the tool, its guide and the sample course, with a folder named
@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "course-courier"
+VERSION = r"\d+\.\d+(\.\d+)?"                      # 1.2, or 1.2.1
 
 
 def version() -> str:
@@ -32,10 +33,11 @@ def version() -> str:
     text = (ROOT / "courier" / "__init__.py").read_text(encoding="utf-8")
     found = re.search(r'^__version__ = "([^"]+)"$', text, re.M)
     if not found:
-        raise SystemExit("courier/__init__.py has no line like: __version__ = \"1.2.3\"")
+        raise SystemExit("courier/__init__.py has no line like: __version__ = \"1.2\"")
     number = found.group(1)
-    if not re.fullmatch(r"\d+\.\d+\.\d+", number):
-        raise SystemExit(f"The version should be three numbers, like 1.2.3, not {number!r}")
+    if not re.fullmatch(VERSION, number):
+        raise SystemExit(f"The version should be two or three numbers, like 1.2 or 1.2.1, "
+                         f"not {number!r}")
     return number
 
 
@@ -58,8 +60,9 @@ def check(tag: str | None = None) -> str:
     number = version()
     notes(number)
     if tag and tag != f"v{number}":
-        raise SystemExit(f"The tag is {tag}, but courier/__init__.py says {number}: the tag "
-                         f"for that is v{number}. Change one to match the other.")
+        raise SystemExit(f"The tag is {tag}, but courier/__init__.py says the version is "
+                         f"{number}: the tag for that is v{number}. Change one to match the "
+                         f"other. (RELEASING.md has the steps.)")
     return number
 
 

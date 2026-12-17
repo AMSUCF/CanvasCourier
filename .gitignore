@@ -23,6 +23,11 @@ __pycache__/
 .pytest_cache/
 
 # --- Made by the tools -------------------------------------------------------
-# The download (tools/release.py zip) and the site (tools/build_site.py).
+# The download (tools/release.py zip), and the site when it is built on this
+# computer (RELEASING.md, "The site").
 dist/
 _site/
+site/Gemfile.lock
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/

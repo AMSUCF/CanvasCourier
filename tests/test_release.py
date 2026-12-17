@@ -40,6 +40,35 @@ def test_a_tag_that_is_not_this_version_is_refused():
         release.check(courier.__version__)                  # the tag starts with a v
 
 
+def test_a_version_is_two_or_three_numbers(monkeypatch, tmp_path):
+    """1.2 and 1.2.1 are versions; nothing else is. (A tag of just "v" was
+    once released by mistake: an empty number must never get that far.)"""
+    (tmp_path / "courier").mkdir()
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    for good in ("1.0", "1.2", "0.1.0", "12.34.56"):
+        (tmp_path / "courier" / "__init__.py").write_text(f'__version__ = "{good}"\n')
+        assert release.version() == good
+    for bad in ("", "1", "v1.0", "1.0.0.0", "1.x", "1.0-beta"):
+        (tmp_path / "courier" / "__init__.py").write_text(f'__version__ = "{bad}"\n')
+        with pytest.raises(SystemExit):
+            release.version()
+
+
+def test_a_refusal_is_a_failure_the_release_workflow_can_see():
+    """The check says no by stopping with an error, and prints nothing a
+    workflow could mistake for a version number."""
+    import sys
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "release.py"), "check", "v99.0"],
+                          capture_output=True, text=True)
+    assert done.returncode != 0 and done.stdout == ""
+    assert "The tag is v99.0" in done.stderr
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    # the number is fetched in a command whose failure stops the step: never
+    # inside the echo that writes it down, where a failure would go unseen
+    assert 'if ! number="$(python tools/release.py check "$TAG"' in workflow
+    assert 'echo "number=$(' not in workflow
+
+
 def test_a_version_the_changelog_has_not_heard_of_is_refused():
     with pytest.raises(SystemExit, match="CHANGELOG.md says nothing about 99.0.0"):
         release.notes("99.0.0")
@@ -83,7 +112,7 @@ def test_the_download_holds_the_tool_and_nothing_else(download):
         assert wanted in inside, wanted
     # what only someone working on the tool needs stays in the repository
     tops = {n.split("/")[0] for n in inside if n}
-    assert not tops & {"tests", "tools", "site", ".github", "pytest.ini",
+    assert not tops & {"tests", "tools", "site", ".github", "pytest.ini", "_config.yml",
                        "requirements-dev.txt", "RELEASING.md", "CLAUDE.md", "_site", "dist"}
     # and nothing of anybody's own, ever
     for n in inside:

@@ -1,0 +1,109 @@
+# How GitHub Pages builds Course Courier's site.
+#
+# GitHub builds the site from this branch by itself (Settings > Pages >
+# Deploy from a branch > main, / (root)), with Jekyll. This file tells it
+# what the site is made of:
+#
+#   site/index.html, site/404.html   the front page and the "not found" page
+#   site/_layouts, site/_includes    the frame around the long pages; the logo
+#   site/style.css, site/img/        the look, and the pictures
+#   GUIDE.md, FORMAT.md, CHANGELOG.md   the long pages (see `defaults` below)
+#
+# and, just as important, what is NOT part of it (`exclude`, at the bottom).
+# tests/test_site.py builds the site the way GitHub does and checks both.
+
+title: Course Courier
+description: >-
+  Your Canvas course, kept as a folder of plain text files, and flown to
+  Canvas by carrier pigeon.
+
+# Where the site lives, and where the code does. The same addresses are in
+# courier/__init__.py; the tests check that the two agree.
+url: https://amsucf.github.io
+baseurl: /CanvasManager
+repository: AMSUCF/CanvasManager
+source_url: https://github.com/AMSUCF/CanvasManager
+
+# No ready-made theme: the look is all in site/.
+theme: null
+layouts_dir: site/_layouts
+includes_dir: site/_includes
+
+plugins:
+  - jekyll-optional-front-matter   # lets GUIDE.md and friends be pages as they are
+  - jekyll-relative-links          # a link to FORMAT.md becomes a link to its page
+  - jekyll-github-metadata         # tells the Download box about releases
+
+# The Markdown files are pages; the plain copies are not published as well.
+optional_front_matter:
+  remove_originals: true
+
+# Keep what the files say: no swapping of quotes, dashes or dots for
+# fancier ones, so the site reads exactly as the guide inside the tool does.
+kramdown:
+  smart_quotes: ["apos", "apos", "quot", "quot"]
+  typographic_symbols:
+    hellip: "..."
+    mdash: "---"
+    ndash: "--"
+    laquo: "<<"
+    raquo: ">>"
+    laquo_space: "<< "
+    raquo_space: " >>"
+
+# The long pages, in the order of their menu.
+long_pages:
+  - { url: /guide/,   title: "The Guide" }
+  - { url: /format/,  title: "Every setting, explained" }
+  - { url: /changes/, title: "What's new" }
+
+# Each long page: the file it is made from, its address, and what a search
+# engine shows for it.
+defaults:
+  - scope: { path: "GUIDE.md" }
+    values:
+      layout: doc
+      permalink: /guide/
+      title: "The Guide"
+      description: >-
+        The friendly guide to Course Courier: starting it, a tour of the
+        page, your first delivery, importing a course from Canvas, and what
+        is kept where.
+  - scope: { path: "FORMAT.md" }
+    values:
+      layout: doc
+      permalink: /format/
+      title: "Every setting, explained"
+      description: >-
+        The reference for a Course Courier course folder: every file and
+        every setting.
+  - scope: { path: "CHANGELOG.md" }
+    values:
+      layout: doc
+      permalink: /changes/
+      title: "What's new"
+      description: What changed in each release of Course Courier.
+
+# Everything else at the top of the repository is the tool, not the site.
+# A new file or folder up there belongs in this list (the tests will say so).
+exclude:
+  - README.md
+  - RELEASING.md
+  - CLAUDE.md
+  - LICENSE
+  - LICENSE.md
+  - LICENSE.txt
+  - courier
+  - sample-course
+  - courses
+  - tests
+  - tools
+  - dist
+  - requirements.txt
+  - requirements-dev.txt
+  - pytest.ini
+  - start.bat
+  - start.command
+  - start.sh
+  - site/Gemfile
+  - site/Gemfile.lock

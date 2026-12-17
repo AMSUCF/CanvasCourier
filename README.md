@@ -108,7 +108,8 @@ This repository holds a few things the download leaves out:
 | | |
 | --- | --- |
 | `tests/` | The tests, and the pretend Canvas they run against (`tests/mock_canvas.py`). |
-| `site/`, `tools/build_site.py` | The site: templates, and the script that fills them in from `GUIDE.md`, `FORMAT.md` and `CHANGELOG.md`. |
+| `_config.yml`, `site/` | The site. GitHub Pages builds it from `main`; its long pages are `GUIDE.md`, `FORMAT.md` and `CHANGELOG.md` themselves. |
+| `tools/site_art.py` | Draws the site's logo and pigeon from the tool's own. |
 | `tools/screenshots.py` | Takes the site's pictures again, from the real page. |
 | `tools/release.py`, [RELEASING.md](RELEASING.md) | How a new version is made. |
 | `.github/workflows/` | The tests on Windows, Mac and Linux; the release; the site. |
@@ -118,7 +119,6 @@ python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest                        # everything
 .venv/bin/python -m pytest -m "not real_browser"  # skip the tests that open Chrome
-.venv/bin/python tools/build_site.py _site        # the site, to look at locally
 ```
 
 The tests marked `real_browser` drive a real Chrome or Edge, headless,
@@ -126,6 +126,10 @@ against the pretend Canvas's sign-in page. Set `CANVAS_BROWSER` to the
 browser's path if it is not found.
 
 Nothing in the tests touches the network or a real course.
+
+The tests of the site build it the way GitHub does, which needs Ruby; where
+there is none they are skipped. [RELEASING.md](RELEASING.md) says how to
+set that up, and how to look at the site before it is published.
 
 ## Licence
 

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Courier: {{ page.title | escape }}</title>
+<meta name="description" content="{{ page.description | escape }}">
+<link rel="icon" href="{{ '/site/pigeon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ '/site/style.css' | relative_url }}">
+<!-- One of the long pages of Course Courier's site. GitHub Pages pours a
+     Markdown file from the top of the repository ({{ page.path }}) into the
+     window below; _config.yml says which files, and where each one goes.
+     The same file is shown inside the tool itself. -->
+<script>
+try { if (localStorage.getItem('course-courier-calm') === '1') document.documentElement.setAttribute('data-calm', ''); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the page</a>
+<header class="mast small">
+  <a href="{{ '/' | relative_url }}" aria-label="Course Courier: the front page">{% include pigeon.svg %}</a>
+  <p class="brand"><a href="{{ '/' | relative_url }}" aria-hidden="true" tabindex="-1">{% include logo.svg %}</a></p>
+  <p class="tagline">~*~ {{ page.title | escape }} ~*~</p>
+</header>
+<hr class="rule">
+<div class="doc">
+  <main class="win" id="content">
+    <div class="win-title"><span class="t">Notepad - {{ page.title | escape }}</span><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <nav class="menu" aria-label="This site">
+      <a href="{{ '/' | relative_url }}">Front page</a>
+      {%- for item in site.long_pages %}
+      <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+      {%- endfor %}
+    </nav>
+    <article class="paper">
+{{ content }}
+    </article>
+  </main>
+</div>
+<hr class="rule">
+<footer class="bottom">
+  <div class="webring" role="navigation" aria-label="More">
+    <span aria-hidden="true">[</span>
+    <a href="{{ '/' | relative_url }}">&lt;&lt; The front page</a><span aria-hidden="true">|</span>
+    <a href="{{ '/#download' | relative_url }}">Download</a><span aria-hidden="true">|</span>
+    <a href="{{ site.source_url }}">GitHub &gt;&gt;</a>
+    <span aria-hidden="true">]</span>
+  </div>
+  <p>This page is <a href="{{ site.source_url }}/blob/main/{{ page.path }}"><code>{{ page.path }}</code></a> from the tool's own folder, dressed up.</p>
+</footer>
+</body>
+</html>

@@ -1,13 +1,15 @@
-# Makes a release: the tests, then the zip people download, then a GitHub
-# release with this version's part of CHANGELOG.md as its notes.
+# Makes a release: the tests, then the zip people download, attached to a
+# GitHub release with this version's part of CHANGELOG.md as its notes.
 #
-# Two ways to start it (RELEASING.md has the whole routine):
+# Three ways to start it (RELEASING.md has the whole routine):
+#   - publish a release on GitHub's own Releases page, with a new tag such
+#     as v1.1: this then attaches the download to it;
 #   - press "Run workflow" on this workflow's page, on the main branch;
-#   - or push a tag: v and the version, such as v0.1.0.
+#   - or push a tag.
 #
-# Either way it refuses unless the version in courier/__init__.py, the
-# changelog and the tag all agree, and it refuses to release the same
-# version twice.
+# Whichever way, it stops with an explanation unless the version in
+# courier/__init__.py, the changelog and the tag all agree, and it will not
+# release the same version twice.
 name: Release
 
 on:
@@ -17,7 +19,7 @@ on:
 
 permissions:
   contents: write       # to make the tag and the release
-  actions: write        # to ask the Site workflow to show the new download
+  pages: write          # to ask for the site to be built again
 
 concurrency:
   group: release
@@ -33,6 +35,8 @@ jobs:
       CANVAS_BROWSER_ARGS: --no-sandbox
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0        # with the tags, to see where an existing one points
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -43,14 +47,34 @@ jobs:
           exit 1
       - name: The version, the changelog and the tag agree
         id: version
-        run: echo "number=$(python tools/release.py check "$TAG")" >> "$GITHUB_OUTPUT"
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-      - name: This version has not been released already
+        # The number is fetched on a line of its own, so that a refusal
+        # from the check stops the release here.
         run: |
-          if gh release view "v${{ steps.version.outputs.number }}" >/dev/null 2>&1; then
-            echo "::error::v${{ steps.version.outputs.number }} is already released. Give courier/__init__.py and CHANGELOG.md the next number first."
+          if ! number="$(python tools/release.py check "$TAG" 2> refused.txt)"; then
+            echo "::error title=No release was made::$(tr '\n' ' ' < refused.txt)"
             exit 1
+          fi
+          test -n "$number"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: This version does not have its download already
+        env:
+          NUMBER: ${{ steps.version.outputs.number }}
+        run: |
+          tag="v$NUMBER"
+          if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null \
+              | grep -qxF "course-courier-$NUMBER.zip"; then
+            echo "::error title=Already released::$tag already has its download. Give courier/__init__.py and CHANGELOG.md the next number first."
+            exit 1
+          fi
+          # Started by hand, for a tag that is already there: the download
+          # must be made from the very commit the tag is on.
+          if [ "$GITHUB_REF_TYPE" != "tag" ] && git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if [ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$GITHUB_SHA" ]; then
+              echo "::error title=The tag is somewhere else::There is already a tag $tag, on an older commit than this one. On GitHub, delete the $tag release and its tag, then run this again."
+              exit 1
+            fi
           fi
       - name: Install what the tests need
         run: python -m pip install -r requirements-dev.txt
@@ -61,10 +85,22 @@ jobs:
       - name: Make the notes
         run: python tools/release.py notes > notes.md
       - name: Publish the release
-        run: >
-          gh release create "v${{ steps.version.outputs.number }}" dist/*.zip
-          --title "Course Courier ${{ steps.version.outputs.number }}"
-          --notes-file notes.md
-          --target "${{ github.sha }}"
-      - name: Ask the site to offer the new download
-        run: gh workflow run site.yml --ref "${{ github.event.repository.default_branch }}"
+        env:
+          NUMBER: ${{ steps.version.outputs.number }}
+        run: |
+          tag="v$NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Someone made this release on GitHub's Releases page. It gets
+            # its download, and the changelog's notes if it has none.
+            gh release upload "$tag" "dist/course-courier-$NUMBER.zip"
+            if [ -z "$(gh release view "$tag" --json body --jq .body)" ]; then
+              gh release edit "$tag" --notes-file notes.md
+            fi
+          else
+            gh release create "$tag" "dist/course-courier-$NUMBER.zip" \
+              --title "Course Courier $NUMBER" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
+      - name: Ask for the site to be built again, so its Download box offers this
+        run: |
+          gh api -X POST "repos/$GH_REPO/pages/builds" >/dev/null || \
+            echo "::warning::Could not ask for the site to be rebuilt. It will catch up at the next change to main."

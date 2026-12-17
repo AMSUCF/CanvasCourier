@@ -1,0 +1,33 @@
+{%- comment -%}
+  Works out what there is to download: the newest release that has the
+  tool's zip attached (the Release workflow attaches it), or nothing yet.
+  It sets `offer` (the zip's address) and `offer_number` (such as 1.2) for
+  the rest of the page; the Download box and the "Get it" window show them.
+
+  GitHub Pages knows the repository's releases as site.github.releases
+  when it builds the site; the Release workflow asks for a rebuild after
+  each release, so this stays current.
+
+  A release counts only if it is published, and its zip is named after its
+  own tag: the tag v1.2 goes with course-courier-1.2.zip.
+{%- endcomment -%}
+{%- assign offer = nil -%}
+{%- for release in site.github.releases -%}
+  {%- if release.draft or release.prerelease -%}{%- continue -%}{%- endif -%}
+  {%- assign number = release.tag_name | remove_first: "v" -%}
+  {%- assign wanted = "course-courier-" | append: number | append: ".zip" -%}
+  {%- for asset in release.assets -%}
+    {%- if asset.name != wanted -%}{%- continue -%}{%- endif -%}
+    {%- assign newer = false -%}
+    {%- if offer == nil -%}
+      {%- assign newer = true -%}
+    {%- elsif release.published_at > offer_when -%}
+      {%- assign newer = true -%}
+    {%- endif -%}
+    {%- if newer -%}
+      {%- assign offer = asset.browser_download_url -%}
+      {%- assign offer_number = number -%}
+      {%- assign offer_when = release.published_at -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}

@@ -4,46 +4,55 @@ A release is a numbered version that people can download: a zip on the
 [releases page](https://github.com/AMSUCF/CanvasManager/releases), offered by
 the big yellow button on the [site](https://amsucf.github.io/CanvasManager/).
 
-## Once, before the first release
+## Once
 
-1. **Turn on the site.** In the repository's *Settings → Pages*, under
-   *Build and deployment*, set **Source: GitHub Actions**. Then run the
-   *Site* workflow once (*Actions → Site → Run workflow*). Until a release
-   exists, its Download box says the first one is still being packed.
+1. **The site.** In the repository's *Settings → Pages*, under *Build and
+   deployment*: **Source: Deploy from a branch**, **Branch: main**, folder
+   **/ (root)**. GitHub then builds the site by itself each time `main`
+   changes. (This is how it is set now. Leave it there: the site is made
+   for exactly this setting.)
 2. **Choose a licence**, and add it as `LICENSE`. There is none yet, and a
    release is the moment people start copying the code.
 
 ## Each release
 
-1. **Pick the number.** Three numbers, `X.Y.Z`:
-   - `Z` goes up for a fix;
-   - `Y` goes up for something new;
-   - `X` goes up when course folders that worked before need changing.
+1. **Pick the number.** Two numbers, `X.Y`: `Y` goes up for something new,
+   `X` when course folders that worked before need changing. A release that
+   only fixes something adds a third: `X.Y.1`.
 2. **Write it down in two places**, and commit to `main`:
-   - `courier/__init__.py`: `__version__ = "X.Y.Z"`
-   - `CHANGELOG.md`: a new section at the top, headed `## [X.Y.Z]`, saying
+   - `courier/__init__.py`: `__version__ = "X.Y"`
+   - `CHANGELOG.md`: a new section at the top, headed `## [X.Y]`, saying
      what is new in words a teacher would use. This text becomes the
      release's notes, and the site's *What's new* page.
 3. **Wait for the tests** on that commit to go green (*Actions → Tests*).
-4. **Release it.** Either:
-   - *Actions → Release → Run workflow*, on `main`; or
-   - push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
+4. **Release it**, whichever way you like:
+   - on GitHub's **Releases** page, *Draft a new release*, with the new tag
+     `vX.Y` on `main`, and *Publish*. The title and notes can be left
+     empty: the notes are filled in from the changelog;
+   - or *Actions → Release → Run workflow*, on `main`;
+   - or push a tag: `git tag vX.Y && git push origin vX.Y`.
 
-That is all. The *Release* workflow then:
+The tag is always `v` and the number in `courier/__init__.py`. The *Release*
+workflow then:
 
-- refuses if the version, the changelog and the tag disagree, or if that
-  version is already released;
+- stops, and says why, if the version, the changelog and the tag disagree,
+  or if that version already has its download;
 - runs the tests again;
-- makes `course-courier-X.Y.Z.zip`;
-- publishes the release, with the changelog section as its notes;
-- asks the *Site* workflow to rebuild, so the Download button offers it.
+- makes `course-courier-X.Y.zip` and attaches it to the release;
+- asks GitHub to build the site again, so its Download button offers it.
+
+**If the tag and the code disagree** (a release was published as `v2.0`
+while the code still says `1.3`), the workflow fails and the release has no
+download. Nothing is broken: the site goes on offering the last release that
+has one. Delete that release *and its tag* on GitHub, set the number (step
+2), and publish it again.
 
 ## Trying it first, on your own computer
 
 ```sh
 python tools/release.py check        # the version and the changelog agree
 python tools/release.py notes        # what the release notes will say
-python tools/release.py zip dist     # dist/course-courier-X.Y.Z.zip
+python tools/release.py zip dist     # dist/course-courier-X.Y.zip
 ```
 
 The zip is made from the **last commit**, not from the files as they are on
@@ -62,21 +71,52 @@ To leave something else out, add a line to `.gitattributes`.
 
 ## The site
 
-`site/` holds the templates and pictures; `tools/build_site.py` fills them
-in. The long pages (*The Guide*, *Every setting*, *What's new*) are made from
-`GUIDE.md`, `FORMAT.md` and `CHANGELOG.md`, so there is one copy of each to
-keep right. The *Site* workflow rebuilds it whenever any of those change on
-`main`.
+GitHub Pages builds the site from `main`, with Jekyll. `_config.yml`, at the
+top of the repository, tells it what the site is made of:
+
+| | |
+| --- | --- |
+| `site/index.html`, `site/404.html` | The front page, and the "not found" page. |
+| `site/_layouts/doc.html` | The frame around the long pages. |
+| `GUIDE.md`, `FORMAT.md`, `CHANGELOG.md` | The long pages themselves: *The Guide*, *Every setting*, *What's new*. There is one copy of each, and the tool shows the same ones. |
+| `site/_includes/` | The Download box, and the logo and pigeon. |
+| `site/style.css`, `site/img/` | The look, and the pictures. |
+
+Everything else at the top of the repository is listed under `exclude` in
+`_config.yml`, so that it is not published. **A new file or folder at the
+top needs a line there** (and one in `.gitattributes`, if the download
+should not have it either). `tests/test_site.py` fails until it has one.
+
+The Download box offers the newest release that has its zip attached. A
+release without one, such as one whose workflow failed, is passed over.
+
+### Looking at it before it is published
+
+Building the site the way GitHub does needs Ruby (3.3 is what the tests
+use), once:
 
 ```sh
-python tools/build_site.py _site                    # as it is before any release
-python tools/build_site.py _site --release v0.1.0   # with a Download button
+cd site
+bundle install
 ```
 
-Open `_site/index.html` in a browser to look. (The "page not found" page
-only looks right on the real site: its links start at `/CanvasManager/`.)
+and then, each time:
 
-The pictures are of the real page, running against the tests' pretend
+```sh
+cd site
+bundle exec jekyll serve --source .. --config ../_config.yml
+```
+
+It prints an address to open. (Start it from `site/`, as here: that is what
+makes it use GitHub's own settings.)
+
+The tests in `tests/test_site.py` build it the same way and check every
+link. Without Ruby they are skipped on your computer; GitHub always runs
+them (*Actions → Tests → The site*).
+
+### The pictures and the logo
+
+The screenshots are of the real page, running against the tests' pretend
 Canvas. When the page's look changes, take them again:
 
 ```sh
@@ -88,8 +128,16 @@ That needs what the tests need (`requirements-dev.txt`) and Chrome or Edge
 Comic Sans MS, or Comic Neue where that is missing: take the pictures on a
 computer that has one of them, or they will not look like what people see.
 
+The logo, the pigeon and the counter's digits are drawn from the same grids
+of dots as the tool's own page. If those grids change:
+
+```sh
+python tools/site_art.py
+```
+
 ## If the repository moves or is renamed
 
-Change `HOMEPAGE` and `RELEASES` in `courier/__init__.py`. The page, the
-site and its "page not found" links all read them from there. The addresses
-written out in `README.md`, `GUIDE.md` and this file need changing by hand.
+Change `HOMEPAGE` and `RELEASES` in `courier/__init__.py`, and `url`,
+`baseurl`, `repository` and `source_url` in `_config.yml`; the tests check
+that the two agree. The addresses written out in `README.md`, `GUIDE.md` and
+this file need changing by hand.

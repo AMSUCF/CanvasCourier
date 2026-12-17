@@ -1,0 +1,6 @@
+# For building the site on your own computer the way GitHub Pages does
+# (RELEASING.md, "The site"). GitHub itself does not read this file.
+source "https://rubygems.org"
+
+gem "github-pages", group: :jekyll_plugins
+gem "webrick"   # `jekyll serve` needs it on Ruby 3 and later
