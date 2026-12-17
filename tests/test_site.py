@@ -4,8 +4,8 @@ Two kinds of test live here.
 
 The first kind reads the site's own files, and runs anywhere: the addresses
 agree with the tool's, nothing at the top of the repository is published by
-accident, the drawings are the tool's, and nothing is fetched from another
-site.
+accident, the front page stays short, what it shows is the tool's own, and
+nothing is fetched from another site.
 
 The second kind builds the site the way GitHub does (Jekyll, with GitHub's
 own settings, from site/Gemfile) and looks at what comes out: every link
@@ -82,14 +82,35 @@ def test_the_logo_and_the_pigeon_are_the_tools_own():
     assert pigeon.startswith("<svg xmlns=") and pigeon.count("<rect") > 100
 
 
-def test_the_tips_are_the_tools_own():
-    page = (ROOT / "courier" / "gui.html").read_text(encoding="utf-8")
-    tools = set(re.findall(r"^  '(.+)',$", page[page.index("const TIPS = ["):].split("];")[0], re.M))
+def test_the_front_page_is_four_windows():
+    """What it is, how it works, what to know first, how to get it. The
+    page was once eleven windows and said most things twice; before adding
+    one, see whether it belongs in the Guide instead."""
     front = (SITE / "index.html").read_text(encoding="utf-8")
-    tips = re.findall(r"<li>(.*?)</li>", front[front.index('<ul class="tips"'):].split("</ul>")[0])
-    assert len(tips) >= 5
-    for tip in tips:
-        assert tip.replace("&lt;", "<").replace("&gt;", ">") in tools, tip
+    titles = re.findall(r'<div class="win-title"><h2 id="[a-z-]+">([^<]+)</h2>', front)
+    assert titles == ["What is this?", "How it works", "Good to know", "Download"]
+    assert len(re.findall(r'<section class="win\b', front)) == len(titles)
+    # the download is offered in one place, and one big button leads to it
+    assert front.count("{% include download.html %}") == 1
+    assert front.count('id="download"') == 1 and front.count('href="#download"') == 1
+
+
+def test_what_the_front_page_shows_is_the_tools_own():
+    """The stamps are named as the tool names them, and the file it shows
+    is the sample course's own."""
+    front = (SITE / "index.html").read_text(encoding="utf-8")
+    page = (ROOT / "courier" / "gui.html").read_text(encoding="utf-8")
+    names = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"const STATUS = \{(.*?)\};", page).group(1)))
+    stamps = dict(re.findall(r'<span class="stamp (\w+)">([^<]+)</span>', front))
+    assert stamps == {kind: names[kind] for kind in ("same", "changed", "new")}
+
+    name = re.search(r'<figure class="notepad">\s*<figcaption>([^<]+)</figcaption>', front).group(1)
+    shown = re.search(r'<pre class="file">(.*?)</pre>', front, re.S).group(1)
+    real = next((ROOT / "sample-course").rglob(name)).read_text(encoding="utf-8")
+    _, settings, words = shown.split("---\n")
+    for line in settings.splitlines():
+        assert any(r.startswith(line) for r in real.splitlines()), f"{name} has no line: {line}"
+    assert " ".join(words.split()) in " ".join(real.split())
 
 
 def test_nothing_is_fetched_from_anywhere_else():
@@ -116,7 +137,10 @@ def test_pictures_are_the_size_the_page_says():
         assert data[:8] == b"\x89PNG\r\n\x1a\n", name
         assert struct.unpack(">II", data[16:24]) == (int(wide), int(high)), name
         seen += 1
-    assert seen == front.count("<img ") == 4
+    assert seen == front.count("<img ") == 3
+    # and no picture is kept that the page does not show
+    assert {p.name for p in (SITE / "img").iterdir()} == \
+        set(re.findall(r"/site/img/([a-z-]+\.png)", front))
     for tag in re.findall(r"<img\b[^>]*>", front):
         assert re.search(r'alt="[^"]{20,}"', tag), tag           # each says what it shows
 
@@ -260,15 +284,15 @@ def test_the_lost_page_finds_its_way_from_any_depth(site):
 def test_the_download_box_offers_the_newest_release(site):
     front = (site / "index.html").read_text(encoding="utf-8")
     zip_ = f'href="{courier.RELEASES}/download/v1.2.3/course-courier-1.2.3.zip"'
-    assert front.count(zip_) == 2                               # the box, and "Get it"
-    assert "Download Course Courier 1.2.3" in front and "Version <b>1.2.3</b> is ready" in front
+    assert front.count(zip_) == 1                               # offered once
+    assert "Download Course Courier 1.2.3" in front
     assert "still being packed" not in front
     assert urlsplit(courier.RELEASES).path in front
 
 
 def test_with_no_release_yet_the_site_says_so(tmp_path):
     front = (build(tmp_path / "out", []) / "index.html").read_text(encoding="utf-8")
-    assert front.count("The first release is still being packed.") == 2
+    assert front.count("The first release is still being packed.") == 1
     assert "/download/" not in front and '.zip"' not in front
 
 

@@ -19,9 +19,16 @@ layout: none
 <link rel="stylesheet" href="{{ '/site/style.css' | relative_url }}">
 <!--
   The front page of Course Courier's site. GitHub Pages builds it (Jekyll;
-  see _config.yml at the top of the repository). The logo and the pigeon are
-  site/_includes/*.svg, drawn by tools/site_art.py from the same grids of
-  dots as the tool's own page; the Download box is
+  see _config.yml at the top of the repository).
+
+  It is four windows, in the order a visitor asks their questions: what is
+  this, how does it work, what should I know first, how do I get it. Each
+  fact is said once. Before adding a window, see whether it belongs in the
+  Guide instead.
+
+  The logo and the pigeon are site/_includes/*.svg, drawn by
+  tools/site_art.py from the same grids of dots as the tool's own page.
+  The pictures are taken by tools/screenshots.py. The Download box is
   site/_includes/download.html.
 -->
 <script>
@@ -41,12 +48,10 @@ try { if (localStorage.getItem('course-courier-calm') === '1') document.document
 </header>
 
 <nav class="navbar" aria-label="This site">
-  <a class="btn primary" href="#download">Download</a>
   <a class="btn" href="{{ '/guide/' | relative_url }}">The Guide</a>
-  <a class="btn" href="{{ '/format/' | relative_url }}">Every setting, explained</a>
   <a class="btn" href="{{ '/changes/' | relative_url }}">What's new</a>
-  <a class="btn" href="{{ site.source_url }}">The source, on GitHub</a>
-  <button class="btn" type="button" id="calm" aria-pressed="false">Calm mode: off</button>
+  <a class="btn" href="{{ site.source_url }}">GitHub</a>
+  <button class="btn quiet" type="button" id="calm" aria-pressed="false">Calm mode: off</button>
 </nav>
 <hr class="rule">
 
@@ -55,128 +60,87 @@ try { if (localStorage.getItem('course-courier-calm') === '1') document.document
 
   <section class="win" aria-labelledby="what-h">
     <div class="win-title"><h2 id="what-h">What is this?</h2><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-    <div class="win-body">
-      <p class="sign">Keep your Canvas course as a folder of plain text files.</p>
-      <p class="lede">Course Courier is a small program for people who teach with Canvas. You write your course as ordinary files on your own computer: one file for each page, assignment and discussion, in a folder for each module. The Courier compares those files with what Canvas last had, tells you <b>module by module what has changed</b>, and sends one module, only the changes, or the whole course.</p>
-      <p>The files are plain text, so they open in any editor, sit happily in Dropbox or in git, can be searched all at once, and are copied to next term with copy and paste. They are still yours whatever happens to the course in Canvas.</p>
+    <div class="win-body hero">
+      <div>
+        <p class="sign">Keep your Canvas course as a folder of plain text files.</p>
+        <p class="lede">Course Courier is a small program for people who teach with Canvas. You write each page, assignment and discussion as an ordinary file on your own computer. The Courier shows you, <b>module by module, what has changed</b>, and sends it to Canvas when you press a button.</p>
+        <p class="cta">
+          <a class="btn big primary" href="#download">Download <span aria-hidden="true">⇩</span></a>
+          <a class="btn big" href="{{ '/guide/' | relative_url }}">Read the Guide</a>
+        </p>
+        <p class="fine">For Windows, Mac and Linux. It runs on your own computer, and the files stay yours whatever happens to the course in Canvas.</p>
+      </div>
       <figure>
-        <img src="{{ '/site/img/sorting-office.png' | relative_url }}" width="1280" height="860" alt="The Course Courier page. A lit sign reads: Only Week 1: Reeds and Rivers has changed. Below it is a button, Send Week 1: Reeds and Rivers, and a list of the course's modules, each with a stamp such as Up to date or Changed.">
-        <figcaption>The page, after one file was edited. It runs on your own computer, in your browser. (Pictured with the sample course and a pretend Canvas.)</figcaption>
+        <img src="{{ '/site/img/sorting-office.png' | relative_url }}" width="1376" height="1659" alt="Two windows of the Course Courier page. In the first, a lit sign reads: Only Week 1: Reeds and Rivers has changed, above a yellow button, Send Week 1: Reeds and Rivers. The second lists the course's modules: Start Here is stamped Up to date, and Week 1: Reeds and Rivers is stamped Changed.">
+        <figcaption>The Courier, after one file was edited. (Shown with the sample course.)</figcaption>
       </figure>
     </div>
   </section>
 
-  <aside class="side" aria-label="Get it, and a tip">
-    <section class="win" aria-labelledby="get-h">
-      <div class="win-title"><h2 id="get-h">Get it</h2><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-      <div class="win-body">
-{%- if offer %}
-        <p><span class="dot on" aria-hidden="true"></span>Version <b>{{ offer_number | escape }}</b> is ready.</p>
-        <div class="stack">
-          <a class="btn primary" href="{{ offer | escape }}">Download <span aria-hidden="true">⇩</span></a>
-          <a class="btn small" href="#download">What you need, and how to start it</a>
-        </div>
-{%- else %}
-        <p><span class="dot" aria-hidden="true"></span>The first release is still being packed.</p>
-        <div class="stack">
-          <a class="btn small" href="#download">What you will need</a>
-        </div>
-{%- endif %}
-      </div>
-    </section>
-    <section class="win" aria-labelledby="count-h">
-      <div class="win-title"><h2 id="count-h">Deleted from Canvas</h2><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-      <div class="win-body">
-        <div class="counter" role="img" aria-label="0">{% for n in (1..6) %}{% include zero.svg %}{% endfor %}</div>
-        <p class="count-note">Pages, assignments and files this tool deletes from your course. It cannot.</p>
-      </div>
-    </section>
-    <section class="win hot" aria-labelledby="tip-h">
-      <div class="win-title"><h2 id="tip-h">Tip of the day</h2><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-      <div class="win-body">
-        <!-- The tips are the tool's own (TIPS in courier/gui.html); the script at the bottom turns the list into one tip and a button. -->
-        <ul class="tips" id="tips">
-          <li>Draft never hides anything: new things arrive unpublished, and what students can see stays seen.</li>
-          <li>Nothing is ever deleted from Canvas by this tool. Take a line out of a module and only the line goes.</li>
-          <li>A module that is already open to students is never touched unless you press “Update anyway…”.</li>
-          <li>“Look inside” shows each page the way Canvas will show it, before anything is sent.</li>
-          <li>Link to another page of your course with an ordinary Markdown link to its file. The tool swaps in the Canvas address.</li>
-          <li>Put a picture in the files folder and write ![what it shows](../../files/picture.png). It is uploaded for you.</li>
-          <li>A line that starts with # in a .yml file is a note to yourself. Canvas never sees it.</li>
-          <li>Anything between &lt;!-- and --&gt; in a Markdown file stays on your computer.</li>
-        </ul>
-      </div>
-    </section>
-  </aside>
-
-  <section class="win full" aria-labelledby="s1-h">
-    <div class="win-title"><h2 id="s1-h"><span class="step">1</span> Write it, or import it</h2></div>
-    <div class="win-body split">
-      <div>
-        <p class="lede">Start from the sample course, <i>BASK 101: Underwater Basket Weaving</i>, where every file explains itself.</p>
-        <p>Or hand the Courier an export of a course you <b>already have in Canvas</b>. It unpacks the pages, assignments, discussions, rubrics and files into a folder you can edit, and tells you plainly what could not come across. <span class="new-tag" aria-hidden="true">NEW!</span></p>
-        <p>An assignment is a text file with a few settings at the top. This is the start of one from the sample course:</p>
-        <pre class="file" aria-label="The start of first-weave.md, an assignment in the sample course">---
+  <section class="win" aria-labelledby="how-h">
+    <div class="win-title"><h2 id="how-h">How it works</h2></div>
+    <div class="win-body">
+      <ol class="how">
+        <li>
+          <h3><span class="step">1</span> Write your course as files</h3>
+          <p>A page, an assignment or a discussion is a text file with a few settings at the top. A module is a folder. <b>Already have a course in Canvas?</b> <a href="{{ '/guide/' | relative_url }}#importing-a-course-from-canvas">Import it</a>, and you get the files to edit.</p>
+          <figure class="notepad">
+            <figcaption>first-weave.md</figcaption>
+            <pre class="file">---
 title: "First Weave"
 points: 20
 due: 2027-01-17
-submit: [upload, url]
 rubric: Weaving rubric
 ---
 
-Weave a flat mat, at least ten reeds
-by ten, **under water**.</pre>
-      </div>
-      <figure>
-        <img src="{{ '/site/img/import.png' | relative_url }}" width="720" height="560" loading="lazy" alt="The import window. A Canvas export has been read: 3 modules, 10 pages, 5 assignments, 3 discussions and 6 files, with a list of what will not come across and a button, Import it.">
-        <figcaption>What the pigeon found in a Canvas export.</figcaption>
-      </figure>
+Weave a flat mat, at least
+ten reeds by ten,
+**under water**.</pre>
+          </figure>
+        </li>
+        <li>
+          <h3><span class="step">2</span> See what changed</h3>
+          <p>Every module wears a stamp: <span class="stamp same">Up to date</span> <span class="stamp changed">Changed</span> <span class="stamp new">Not in Canvas yet</span> Ask, and you see what is different line by line, <b>before anything is sent</b>.</p>
+          <figure>
+            <img src="{{ '/site/img/see-changes.png' | relative_url }}" width="732" height="635" loading="lazy" alt="What changed in one assignment, First Weave, which is stamped Changed: its points went from 20 to 25, and one line was added, shown in green: Bring a towel. You will get wet.">
+          </figure>
+        </li>
+        <li>
+          <h3><span class="step">3</span> Send it</h3>
+          <p>One module, just what changed, or the entire course. Send as <b>Draft</b> while you build, so that new things arrive hidden from students, and as <b>Published</b> once the course is live.</p>
+          <figure>
+            <img src="{{ '/site/img/delivered.png' | relative_url }}" width="832" height="673" loading="lazy" alt="A window with a lit sign reading: Delivered! Canvas has the entire course. Under it, a tick beside each part that was sent: the modules, the syllabus and the course settings.">
+          </figure>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section class="win full" aria-labelledby="s2-h">
-    <div class="win-title"><h2 id="s2-h"><span class="step">2</span> See what changed</h2></div>
-    <div class="win-body split">
-      <div>
-        <p class="lede">Every module wears a stamp:</p>
-        <p class="stamps"><span class="stamp same">Up to date</span> <span class="stamp changed">Changed</span> <span class="stamp new">Not in Canvas yet</span></p>
-        <p><b>See changes</b> shows what is different, setting by setting and line by line.</p>
-        <p><b>Show the page</b> shows it the way Canvas will, <b>before anything is sent</b>.</p>
-      </div>
-      <figure>
-        <img src="{{ '/site/img/see-changes.png' | relative_url }}" width="720" height="560" loading="lazy" alt="A window listing what changed in one assignment, First Weave: its points went from 20 to 25, and one line of text was added, shown in green. The other parts of the module are stamped Same.">
-        <figcaption>The points went from 20 to 25, and there is one new line.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="win full" aria-labelledby="s3-h">
-    <div class="win-title"><h2 id="s3-h"><span class="step">3</span> Send it</h2></div>
-    <div class="win-body split">
-      <div>
-        <p class="lede">One module, just what changed, or the entire course.</p>
-        <p>Send as <b>Draft</b> while you build: new things arrive hidden from students, and nothing they can already see is hidden.</p>
-        <p>Send as <b>Published</b> once the course is live.</p>
-      </div>
-      <figure>
-        <img src="{{ '/site/img/delivered.png' | relative_url }}" width="720" height="560" loading="lazy" alt="A green window with a lit sign reading: Delivered! Canvas has the entire course. Below it, a tick beside each part of the course that was sent.">
-        <figcaption>Parcels, delivered.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="win go full" aria-labelledby="promise-h">
-    <div class="win-title"><h2 id="promise-h">Three promises it keeps</h2></div>
+  <section class="win go" aria-labelledby="know-h">
+    <div class="win-title"><h2 id="know-h">Good to know</h2></div>
     <div class="win-body">
-      <ul class="promises">
-        <li><b>It never deletes anything in Canvas.</b> Delete a file here and the page in Canvas stays until <i>you</i> remove it there.</li>
-        <li><b>It leaves alone what students can already see.</b> A module that has opened is not touched unless you ask for it by name, with a button that says “Update anyway…”.</li>
-        <li><b>It never sees your password, and it does not keep your sign-in.</b> You sign in to Canvas in an ordinary Chrome or Edge window. No API token. The sign-in is forgotten when you shut the Courier down, unless you ask it to stay.</li>
+      <h3 class="row-h">Three promises it keeps</h3>
+      <ul class="cards yes">
+        <li><h4>It never deletes anything in Canvas.</h4>
+          <p>Delete a file here and the page in Canvas stays until <i>you</i> remove it there.</p></li>
+        <li><h4>It leaves alone what students can already see.</h4>
+          <p>A module that has opened is not touched unless you ask for it by name.</p></li>
+        <li><h4>It never sees your password.</h4>
+          <p>You sign in to Canvas in an ordinary Chrome or Edge window. No API token, and the sign-in is forgotten when you shut the Courier down, unless you ask it to stay.</p></li>
+      </ul>
+      <h3 class="row-h">Three things to know first</h3>
+      <ul class="cards mind">
+        <li><h4>Your files are the master copy.</h4>
+          <p>A change made by hand in Canvas is not seen, and is replaced the next time that part is sent.</p></li>
+        <li><h4>Some things stay in Canvas.</h4>
+          <p>Quizzes, announcements, groups, external tools and grades are not read or touched.</p></li>
+        <li class="uc"><h4>It is new, so practise first.</h4>
+          <p>Try it on an empty practice course before one with students in it. If something comes out wrong, <a href="{{ site.source_url }}/issues">say so here</a>.</p></li>
       </ul>
     </div>
   </section>
 
-  <section class="win hot full" id="download" aria-labelledby="download-h">
+  <section class="win hot" id="download" aria-labelledby="download-h">
     <div class="win-title"><h2 id="download-h">Download</h2><span class="knobs" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
     <div class="win-body">
 {% include download.html %}
@@ -185,14 +149,13 @@ by ten, **under water**.</pre>
           <h3>You need</h3>
           <ul class="plain">
             <li><b>Python 3.11 or newer</b>, from <a href="https://www.python.org/downloads/">python.org</a>. On Windows, tick <i>Add python.exe to PATH</i> in its installer.</li>
-            <li><b>Chrome or Edge.</b> It is used for one thing: the window you sign in to Canvas with.</li>
-            <li>A Canvas course you teach. An empty practice course (a “sandbox”) is the place to begin.</li>
+            <li><b>Chrome or Edge</b>, for the window you sign in to Canvas with.</li>
           </ul>
         </div>
         <div>
           <h3>Then</h3>
           <ol class="howto">
-            <li><b>Unzip it</b> somewhere you will find it again. Your Documents folder is fine.</li>
+            <li><b>Unzip it</b> somewhere you will find it again.</li>
             <li><b>Start it:</b>
               <table class="os">
                 <tr><th scope="row">Windows</th><td>Double-click <code>start.bat</code></td></tr>
@@ -200,53 +163,13 @@ by ten, **under water**.</pre>
                 <tr><th scope="row">Linux</th><td><code>./start.sh</code></td></tr>
               </table>
             </li>
-            <li>The first start takes a minute or two while it sets itself up. Then <b>the page opens in your browser</b>, with the sample course ready to poke.</li>
+            <li>After a minute or two the first time, <b>the page opens in your browser</b>, with a sample course to practise on.</li>
           </ol>
         </div>
       </div>
-      <p class="note cool"><b>Your computer may ask if you are sure.</b> The file came from the internet, and nobody has paid Microsoft or Apple to vouch for it. On Windows, choose <i>More info</i>, then <i>Run anyway</i>. On a Mac, right-click <code>start.command</code> and choose <i>Open</i>; on newer versions of macOS, allow it under <i>System Settings → Privacy &amp; Security</i>.</p>
-      <p><b>Next:</b> <a href="{{ '/guide/' | relative_url }}#your-first-delivery-with-the-sample-course">your first delivery</a>, in six steps. <b>Already have it?</b> See <a href="{{ '/guide/' | relative_url }}#a-newer-version">how to move to a newer version</a>.</p>
-    </div>
-  </section>
-
-  <div class="split full">
-    <section class="win warn" aria-labelledby="young-h">
-      <div class="win-title"><h2 id="young-h">Where things stand</h2></div>
-      <div class="win-body">
-        <div class="badge-uc"><span>UNDER CONSTRUCTION: a young tool</span></div>
-        <p>Course Courier is new. Everything it does is exercised by its tests against a <i>pretend</i> Canvas, which is only as good as its author's understanding of the real one.</p>
-        <p><b>Try it on a practice course before one with students in it</b>, and look at what arrives. If something comes out wrong, <a href="{{ site.source_url }}/issues">say so here</a>: that is how the pretend Canvas gets better.</p>
-      </div>
-    </section>
-    <section class="win" aria-labelledby="not-h">
-      <div class="win-title"><h2 id="not-h">What it leaves to you</h2></div>
-      <div class="win-body">
-        <p>The Courier looks after modules, pages, assignments, discussions, rubrics, files, the syllabus and assignment groups.</p>
-        <p>It does not read or touch <b>quizzes, announcements, groups, external tools or grades</b>. Those stay as you made them in Canvas.</p>
-        <p>It does not see changes made by hand in Canvas, either. The files are the master copy: what they say is what the next send puts there.</p>
-      </div>
-    </section>
-  </div>
-
-  <section class="win full" aria-labelledby="faq-h">
-    <div class="win-title"><h2 id="faq-h">Questions people ask</h2><span class="knobs" aria-hidden="true"><i>?</i></span></div>
-    <div class="win-body">
-      <details class="q"><summary>Do I need an API token, or permission from whoever runs Canvas?</summary><div>
-        <p>No. There is no token and nothing to install in Canvas. You sign in the way you always do, in an ordinary browser window, and the tool then works as you, with exactly the powers you have in that course.</p></div></details>
-      <details class="q"><summary>Where does my Canvas sign-in go?</summary><div>
-        <p>Nowhere. It is held in the running program's memory, on your computer, and is gone when you shut the Courier down. Your password never passes through the tool at all.</p>
-        <p>If signing in each time is a nuisance and the computer is yours alone, tick <b>Stay signed in</b>: the sign-in is then kept in a file on your computer until you sign out. <a href="{{ '/guide/' | relative_url }}#signing-in-and-what-is-kept-where">More on what is kept where</a>.</p></div></details>
-      <details class="q"><summary>My course is already in Canvas. Do I have to type it all again?</summary><div>
-        <p>No. Export the course from Canvas (<i>Settings → Export Course Content</i>), give the file to <b>Import from Canvas</b>, and you get a folder of files to edit. <a href="{{ '/guide/' | relative_url }}#getting-your-own-course-in">What comes across, and what stays behind</a>.</p></div></details>
-      <details class="q"><summary>Can it break a course my students are using?</summary><div>
-        <p>It is built not to. It never deletes, and a module students can already see is left alone unless you ask for that module by name. Sending as Draft never hides something that is already published.</p>
-        <p>It is also new, so practise on a sandbox first.</p></div></details>
-      <details class="q"><summary>What if I change something in Canvas by hand?</summary><div>
-        <p>The Courier will not notice, and the next time you send that part, what your files say replaces it. Make the change in the file instead, and send it.</p></div></details>
-      <details class="q"><summary>Do I need to know git, or the command line?</summary><div>
-        <p>No. Double-click to start, edit files in any text editor, press buttons on the page. If you <i>like</i> the command line, everything the page does can be typed too.</p></div></details>
-      <details class="q"><summary>Why does it look like 1998?</summary><div>
-        <p>On purpose. Under the starfield it is a perfectly sensible page that folds down to fit a phone. If the movement is not for you, press <b>Calm mode</b>: everything holds still, and it remembers.</p></div></details>
+      <details class="q"><summary>If your computer asks whether you are sure</summary><div>
+        <p>The file came from the internet, and nobody has paid Microsoft or Apple to vouch for it. On Windows, choose <i>More info</i>, then <i>Run anyway</i>. On a Mac, right-click <code>start.command</code> and choose <i>Open</i>; on newer versions of macOS, allow it under <i>System Settings → Privacy &amp; Security</i>.</p></div></details>
+      <p><b>Next:</b> <a href="{{ '/guide/' | relative_url }}#your-first-delivery-with-the-sample-course">your first delivery</a>, step by step, in the Guide.</p>
     </div>
   </section>
 
@@ -286,26 +209,6 @@ by ten, **under water**.</pre>
     show();
   });
   show();
-})();
-
-/* Tip of the day: the list of tips becomes one tip and a button, as on the
-   tool's own page. Without this script the list is simply shown. */
-(function () {
-  var list = document.getElementById('tips');
-  var tips = Array.prototype.map.call(list.children, function (li) { return li.textContent; });
-  var at = new Date().getDate() % tips.length;
-  var tip = document.createElement('p');
-  tip.className = 'tip';
-  tip.setAttribute('aria-live', 'polite');
-  var next = document.createElement('button');
-  next.className = 'btn small';
-  next.type = 'button';
-  next.textContent = 'Next tip';
-  function show() { tip.textContent = tips[at % tips.length]; }
-  next.addEventListener('click', function () { at += 1; show(); });
-  show();
-  list.hidden = true;
-  list.parentNode.append(tip, next);
 })();
 </script>
 </body>

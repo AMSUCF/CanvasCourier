@@ -84,7 +84,7 @@ top of the repository, tells it what the site is made of:
 
 | | |
 | --- | --- |
-| `site/index.html`, `site/404.html` | The front page, and the "not found" page. |
+| `site/index.html`, `site/404.html` | The front page, and the "not found" page. The front page is kept to four windows: what it is, how it works, what to know first, how to get it. |
 | `site/_layouts/doc.html` | The frame around the long pages. |
 | `GUIDE.md`, `FORMAT.md`, `CHANGELOG.md` | The long pages themselves: *The Guide*, *Every setting*, *What's new*. There is one copy of each, and the tool shows the same ones. |
 | `site/_includes/` | The Download box, and the logo and pigeon. |
@@ -130,8 +130,10 @@ them (*Actions → Tests → The site*).
 
 ### The pictures and the logo
 
-The screenshots are of the real page, running against the tests' pretend
-Canvas. When the page's look changes, take them again:
+The pictures are of the real page, running against the tests' pretend
+Canvas. Each is a close-up of one part of it (the front page has its own
+logo and menu, and does not need a second set in a picture). When the
+page's look changes, take them again:
 
 ```sh
 python tools/screenshots.py
@@ -142,8 +144,8 @@ That needs what the tests need (`requirements-dev.txt`) and Chrome or Edge
 Comic Sans MS, or Comic Neue where that is missing: take the pictures on a
 computer that has one of them, or they will not look like what people see.
 
-The logo, the pigeon and the counter's digits are drawn from the same grids
-of dots as the tool's own page. If those grids change:
+The logo and the pigeon are drawn from the same grids of dots as the tool's
+own page. If those grids change:
 
 ```sh
 python tools/site_art.py

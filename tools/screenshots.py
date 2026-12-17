@@ -1,10 +1,16 @@
 """Takes the site's pictures of the tool (site/img/*.png).
 
-    python tools/screenshots.py
+    python tools/screenshots.py            # into site/img
+    python tools/screenshots.py FOLDER     # somewhere else, to look first
 
 Run it again whenever the page changes enough for the pictures to be out
 of date. It needs what the tests need (requirements-dev.txt) and a Chrome,
 Edge or Chromium on this computer.
+
+Each picture is of one part of the page, not of the whole window: the
+site's front page has its own logo and menu, and a picture with a second
+logo and menu in it reads as a page inside a page. They are taken at twice
+their size, so that they stay sharp on a good screen.
 
 Nothing real is involved. The tool is started on a throwaway copy of its
 own folder, connected to the tests' pretend Canvas, and its page is driven
@@ -34,7 +40,7 @@ if hasattr(os, "geteuid") and os.geteuid() == 0:
 
 from courier import browser_login, canvas_session, gui, workspace  # noqa: E402
 from courier import course as C  # noqa: E402
-from tests import make_imscc, mock_canvas  # noqa: E402
+from tests import mock_canvas  # noqa: E402
 from tests.test_page import Tab  # noqa: E402
 
 OUT = ROOT / "site" / "img"
@@ -47,7 +53,7 @@ RELABEL = """((swaps) => {
 })(%s)"""
 
 
-def main() -> int:
+def main(out: Path = OUT) -> int:
     if browser_login.find_browser() is None:
         raise SystemExit("This needs Chrome, Edge or Chromium (set CANVAS_BROWSER to its path).")
     work = Path(tempfile.mkdtemp(prefix="courier-pictures-"))
@@ -61,31 +67,41 @@ def main() -> int:
         world.browser_cookies(), {"id": 1, "name": WHO})
     # a day before the sample course's term starts, so nothing is open to students
     C.Course.now = lambda self: datetime(2026, 12, 1, 12, 0, tzinfo=self.tz)
-    export = work / "bask-101-export.imscc"
-    make_imscc.build_export(export)
 
     app = gui.App()
     httpd = gui.make_server(app)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     tab = Tab()
-    OUT.mkdir(parents=True, exist_ok=True)
+    tab.motion("reduce")                    # the pigeon and the lights hold still for it
+    out.mkdir(parents=True, exist_ok=True)
 
     def size(width, height):
         tab.dev.call("Emulation.setDeviceMetricsOverride", {
-            "width": width, "height": height, "deviceScaleFactor": 1, "mobile": False})
+            "width": width, "height": height, "deviceScaleFactor": 2, "mobile": False})
+        tab.wait(f"innerWidth === {width}")
 
     swaps = json.dumps([["127.0.0.1", "canvas.example.edu"],
                         [str(home), "Documents/course-courier"]])
     tab.dev.call("Emulation.setScrollbarsHidden", {"hidden": True})
 
-    def shot(name):
+    def shot(name, of, until=None):
+        """A picture of one part of the page (`of`, a selector). With
+        `until`, it stops at the bottom of that part inside it."""
         tab.js(RELABEL % swaps)
-        data = tab.dev.call("Page.captureScreenshot", {"format": "png"})["data"]
-        (OUT / f"{name}.png").write_bytes(base64.b64decode(data))
-        print(OUT / f"{name}.png")
+        x, y, wide, high = tab.js(
+            "(() => { const r = document.querySelector(%s).getBoundingClientRect();"
+            " return [r.left + scrollX, r.top + scrollY, r.width, r.height]; })()" % json.dumps(of))
+        if until:
+            high = tab.js("document.querySelector(%s).getBoundingClientRect().bottom + scrollY"
+                          % json.dumps(until)) - y + 12
+        data = tab.dev.call("Page.captureScreenshot", {
+            "format": "png", "captureBeyondViewport": True,
+            "clip": {"x": x, "y": y, "width": wide, "height": high, "scale": 1}})["data"]
+        (out / f"{name}.png").write_bytes(base64.b64decode(data))
+        print(out / f"{name}.png")
 
     try:
-        size(720, 560)
+        size(440, 700)
         tab.go(gui.app_url(app))
         tab.says("Where should this course go?")
         tab.js("(() => { const i = document.querySelector('#verdict .canvas-link');"
@@ -98,8 +114,7 @@ def main() -> int:
         tab.click("#confirm .btn.primary")
         tab.says("Delivered!", "#run")
         tab.says("Canvas is up to date.")
-        tab.js("document.querySelector('#run').scrollIntoView(); scrollBy(0, -8)")
-        shot("delivered")
+        shot("delivered", "#run", until="#run ul.steps")
 
         # one file is edited, the way a person would
         page = home / "sample-course" / "modules" / "week-1-reeds" / "first-weave.md"
@@ -108,30 +123,15 @@ def main() -> int:
         tab.js("document.querySelector('#run .actions .btn:last-child')?.click(); scrollTo(0, 0)")
         tab.click("#verdict .eyebrow .btn")                    # Look again
         tab.says("Only Week 1: Reeds and Rivers has changed.")
-        size(1280, 860)
-        tab.wait("innerWidth === 1280")
-        shot("sorting-office")
+        # the sorting office, and the first modules of the route under it
+        size(1040, 800)
+        shot("sorting-office", ".main", until="#row-module\\:week-1-reeds")
 
-        size(720, 560)
-        tab.wait("innerWidth === 720")
+        size(440, 700)
         tab.click("#row-module\\:week-1-reeds .row-acts .btn")  # See changes
         tab.wait("!!document.querySelector('#detail table.fields')")
-        # bring the part that changed to the top of the window's own scroll
-        tab.js("(() => { const body = document.querySelector('#detail .win-body');"
-               " const part = document.querySelector('#detail table.fields').closest('.part');"
-               " body.scrollTop += part.getBoundingClientRect().top"
-               " - body.getBoundingClientRect().top - 10; })()")
-        shot("see-changes")
-        tab.click("#detail .dlg-x")
-
-        tab.click("#nav-import")
-        tab.wait("!!document.querySelector('#wizard input[type=file]')")
-        node = tab.dev.call("Runtime.evaluate", {
-            "expression": "document.querySelector('#wizard input[type=file]')"})
-        tab.dev.call("DOM.setFileInputFiles", {
-            "files": [str(export)], "objectId": node["result"]["objectId"]})
-        tab.wait("!!document.querySelector('#wizard .counts')")
-        shot("import")
+        tab.js("document.querySelector('#detail table.fields').closest('.part').id = 'pictured'")
+        shot("see-changes", "#pictured")
         errors = tab.js("window.__errors")
         if errors:
             raise SystemExit(f"the page's script complained: {errors}")
@@ -146,4 +146,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else OUT))

@@ -9,7 +9,6 @@ builds it, so the same pictures are kept as ready-made files:
 
     site/_includes/logo.svg     the name, in rainbow dots
     site/_includes/pigeon.svg   the pigeon, for the top of each page
-    site/_includes/zero.svg     one lit 0, for the front page's counter
     site/pigeon.svg             the pigeon again, as the site's icon
 
 Run this again if the grids in courier/gui.html ever change.
@@ -80,21 +79,11 @@ def pigeon_svg(standalone: bool = False) -> str:
             f'xmlns="http://www.w3.org/2000/svg">{dots}</svg>')
 
 
-def digit_svg(digit: str = "0") -> str:
-    """One lit digit of a counter, like the tool's "Parcels delivered"."""
-    letters, _, _ = _grids()
-    grid = letters[digit]
-    dots = "".join(_rect(i % 5, i // 5, "#39ff14") for i in range(35) if grid[i] == "#")
-    return (f'<svg viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true" '
-            f'xmlns="http://www.w3.org/2000/svg">{dots}</svg>')
-
-
 def drawings() -> dict[Path, str]:
     """Each file this makes, and what belongs in it."""
     return {
         SITE / "_includes" / "logo.svg": logo_svg() + "\n",
         SITE / "_includes" / "pigeon.svg": pigeon_svg() + "\n",
-        SITE / "_includes" / "zero.svg": digit_svg("0") + "\n",
         SITE / "pigeon.svg": pigeon_svg(standalone=True) + "\n",
     }
 

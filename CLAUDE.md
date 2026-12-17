@@ -62,10 +62,16 @@ Courier** everywhere a person reads (the page, the guide, the site, the zip).
   releases, so the Release workflow ends by asking Pages for a rebuild;
   `rebuild-site.yml` does only that, for running by hand.
 - **The site looks like the tool**: the same fonts, colours, windows,
-  stamps, counter and tips as `courier/gui.html`. When the page's look
-  changes, change `site/style.css` with it, take the pictures again
+  signs and stamps as `courier/gui.html`. When the page's look changes,
+  change `site/style.css` with it, take the pictures again
   (`tools/screenshots.py`) and redraw the logo if its dots changed
   (`tools/site_art.py`).
+- **The site's front page stays short**: four windows (what it is, how it
+  works, what to know first, how to get it), each fact said once, one
+  place to download. It was once eleven windows and confusing. Detail
+  belongs in `GUIDE.md`. Its pictures are close-ups of parts of the tool's
+  page, never the whole page: a picture with a second logo and menu in it
+  reads as a page inside a page.
 - **Launchers.** `start.bat` keeps CRLF line endings, `start.sh` and
   `start.command` LF and their executable bit. The launchers and the tool
   itself use only Python and what `requirements.txt` lists.
