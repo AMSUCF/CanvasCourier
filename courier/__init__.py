@@ -9,7 +9,7 @@ See GUIDE.md for the friendly tour and FORMAT.md for every field.
 # of CHANGELOG.md with the same number, and a git tag "v" + this number
 # (RELEASING.md; tools/release.py checks the three agree). Two numbers, or
 # three when a release only fixes something: 1.0, 1.1, 1.1.1.
-__version__ = "1.0"
+__version__ = "1.0.1"
 
 # Where the tool lives on the web. The page links to these; nothing is ever
 # fetched from them.

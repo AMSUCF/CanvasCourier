@@ -7,6 +7,19 @@ The numbers go *big change* . *new thing*, with a third now and then for a
 release that only fixes something. The tool is young: try a new version on
 a practice course before a live one.
 
+## [1.0.1]
+
+A new address, and nothing else.
+
+- Course Courier's home on the web has moved. The site is now at
+  [amsucf.github.io/CanvasCourier](https://amsucf.github.io/CanvasCourier/),
+  and new versions are on
+  [its releases page](https://github.com/AMSUCF/CanvasCourier/releases).
+  The Guide's link to the site led nowhere in 1.0; in this version it
+  arrives.
+- Nothing about how the tool works has changed. Your course folders, and
+  what the tool remembers about them, carry on as they are.
+
 ## [1.0]
 
 The first release.
