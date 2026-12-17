@@ -13,5 +13,5 @@ __version__ = "1.0"
 
 # Where the tool lives on the web. The page links to these; nothing is ever
 # fetched from them.
-HOMEPAGE = "https://amsucf.github.io/CanvasManager/"
-RELEASES = "https://github.com/AMSUCF/CanvasManager/releases"
+HOMEPAGE = "https://amsucf.github.io/CanvasCourier/"
+RELEASES = "https://github.com/AMSUCF/CanvasCourier/releases"

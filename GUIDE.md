@@ -59,7 +59,7 @@ Three promises it keeps:
 ## Start it up
 
 **Get the tool.** Download the newest zip from
-[the Course Courier site](https://amsucf.github.io/CanvasManager/#download)
+[the Course Courier site](https://amsucf.github.io/CanvasCourier/#download)
 and unzip it somewhere you will find it again (your Documents folder is
 fine). The folder that comes out, `course-courier-` and a number, *is* the
 tool: everything below happens inside it.

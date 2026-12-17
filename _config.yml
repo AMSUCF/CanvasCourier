@@ -17,12 +17,13 @@ description: >-
   Your Canvas course, kept as a folder of plain text files, and flown to
   Canvas by carrier pigeon.
 
-# Where the site lives, and where the code does. The same addresses are in
-# courier/__init__.py; the tests check that the two agree.
-url: https://amsucf.github.io
-baseurl: /CanvasManager
-repository: AMSUCF/CanvasManager
-source_url: https://github.com/AMSUCF/CanvasManager
+# Where the site lives is NOT written here, on purpose. GitHub knows which
+# repository it is building, and fills in the site's address (`site.url`,
+# `site.baseurl`) and the repository's (`site.github.repository_url`) by
+# itself. So do not add `url`, `baseurl` or `repository` here: when they
+# were written out and the repository was renamed, every page went on
+# asking for its stylesheet at the old address, and the site lost its look.
+# (The tool keeps its own copy of the addresses, in courier/__init__.py.)
 
 # No ready-made theme: the look is all in site/.
 theme: null

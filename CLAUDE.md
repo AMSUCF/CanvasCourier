@@ -1,7 +1,8 @@
 # Course Courier: notes for Claude
 
-The repository is `CanvasManager`; the tool it holds is called **Course
-Courier** everywhere a person reads (the page, the guide, the site, the zip).
+The repository is `CanvasCourier` (it was `CanvasManager` at first); the tool
+it holds is called **Course Courier** everywhere a person reads (the page,
+the guide, the site, the zip).
 
 - **What it is.** A local web page (`courier/gui.py`, `courier/gui.html`)
   over one pipeline: course folder → `course.load` → `render` → `plan` →
@@ -61,6 +62,13 @@ Courier** everywhere a person reads (the page, the guide, the site, the zip).
   The Download box is worked out at build time from the repository's
   releases, so the Release workflow ends by asking Pages for a rebuild;
   `rebuild-site.yml` does only that, for running by hand.
+- **The site's address is never written down.** `_config.yml` has no `url`,
+  `baseurl` or `repository`, and the pages use `relative_url` and
+  `site.github.repository_url`: GitHub fills these in from the repository
+  it is building. When they were written out, renaming the repository left
+  every page asking for its stylesheet at the old address. Only the tool's
+  own `HOMEPAGE` and `RELEASES` (`courier/__init__.py`) name the
+  repository, with the links in `README.md`, `GUIDE.md` and `RELEASING.md`.
 - **The site looks like the tool**: the same fonts, colours, windows,
   signs and stamps as `courier/gui.html`. When the page's look changes,
   change `site/style.css` with it, take the pictures again

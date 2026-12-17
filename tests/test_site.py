@@ -30,7 +30,10 @@ import courier
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 CONFIG = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))
-BASE = CONFIG["baseurl"] + "/"                       # /NAME/: where the site sits on its host
+# Where the site lives, and which repository it is: GitHub works both out
+# while it builds the site. Here they come from the tool's own addresses.
+BASE = urlsplit(courier.HOMEPAGE).path               # /NAME/: where the site sits on its host
+REPOSITORY = urlsplit(courier.RELEASES).path.strip("/").removesuffix("/releases")   # OWNER/NAME
 
 spec = importlib.util.spec_from_file_location("site_art", ROOT / "tools" / "site_art.py")
 site_art = importlib.util.module_from_spec(spec)
@@ -46,10 +49,21 @@ def sources():
 
 # --- without building anything ---------------------------------------------------------------
 
-def test_the_site_and_the_tool_name_the_same_addresses():
-    assert CONFIG["url"] + BASE == courier.HOMEPAGE
-    assert CONFIG["source_url"] + "/releases" == courier.RELEASES
-    assert CONFIG["source_url"].endswith("/" + CONFIG["repository"])
+def test_where_the_site_lives_is_not_written_down():
+    """GitHub fills in the site's address from the repository it is building.
+    Written out in _config.yml, the address goes stale the day the repository
+    is renamed: every page then asks for its stylesheet at the old address,
+    and the site loses its look. (It happened.)"""
+    for key in ("url", "baseurl", "repository", "source_url"):
+        assert key not in CONFIG, f"_config.yml sets `{key}`: leave it to GitHub"
+    owner, name = REPOSITORY.split("/")
+    for page in sources():
+        text = page.read_text(encoding="utf-8").lower()
+        assert name.lower() not in text and f"{owner.lower()}." not in text, \
+            f"{page.name} has the repository's address written out"
+    # the tool's own copy of the addresses is of one repository, and the guide's is the same
+    assert courier.HOMEPAGE == f"https://{owner.lower()}.github.io/{name}/"
+    assert courier.RELEASES == f"https://github.com/{REPOSITORY}/releases"
     assert courier.HOMEPAGE in (ROOT / "GUIDE.md").read_text(encoding="utf-8")
 
 
@@ -170,19 +184,30 @@ def release(tag, published, *zips, draft=False, prerelease=False):
                         f"{courier.RELEASES}/download/{tag}/{name}"} for name in zips]}
 
 
-def build(out: Path, releases: list) -> Path:
+def build(out: Path, releases: list, home: str = courier.HOMEPAGE,
+          repository: str = REPOSITORY) -> Path:
     """The site, built into `out` as GitHub Pages builds it, for a
-    repository with these releases."""
+    repository with these releases. `home` and `repository` are where the
+    site lives and which repository it is, as GitHub fills them in."""
     bundle = _bundle()
+    where = urlsplit(home)
     pretend = out.parent / f"{out.name}.yml"
-    pretend.write_text(yaml.safe_dump({"github": {"releases": releases}}), encoding="utf-8")
+    pretend.write_text(yaml.safe_dump({
+        "url": f"{where.scheme}://{where.netloc}", "baseurl": where.path.rstrip("/"),
+        "repository": repository, "github": {"releases": releases}}), encoding="utf-8")
     # Started from site/, where the Gemfile is: that is what makes Jekyll
     # load GitHub's own settings (the github-pages gem).
+    # Left to itself, the build asks GitHub about the repository's releases.
+    # Here it is given an address where nobody answers, so that what it
+    # knows is only what this test told it, with or without a connection.
+    env = {**os.environ, "JEKYLL_ENV": "production", "BUNDLE_GEMFILE": str(SITE / "Gemfile"),
+           "PAGES_API_URL": "http://127.0.0.1:9", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+    for name in ("JEKYLL_GITHUB_TOKEN", "PAGES_REPO_NWO"):
+        env.pop(name, None)
     done = subprocess.run(
         [bundle, "exec", "jekyll", "build", "--safe", "--source", str(ROOT),
          "--destination", str(out), "--config", f"{ROOT / '_config.yml'},{pretend}"],
-        cwd=SITE, capture_output=True, text=True, timeout=600,
-        env={**os.environ, "JEKYLL_ENV": "production", "BUNDLE_GEMFILE": str(SITE / "Gemfile")})
+        cwd=SITE, capture_output=True, text=True, timeout=600, env=env)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "Liquid" not in done.stdout + done.stderr, done.stdout + done.stderr
     return out
@@ -279,6 +304,28 @@ def test_the_lost_page_finds_its_way_from_any_depth(site):
     lost = (site / "404.html").read_text(encoding="utf-8")
     for target in re.findall(r'(?:href|src)="([^"]*)"', lost):
         assert target.startswith(BASE), target
+
+
+def test_renaming_the_repository_moves_every_link_with_it(tmp_path):
+    """Nothing on the site remembers the repository's name: built for a
+    repository called something else, every page asks for its stylesheet,
+    its pictures and its other pages under the new name."""
+    out = build(tmp_path / "out", [], home="https://someone.example/Another-Name/",
+                repository="someone/Another-Name")
+    for page in pages(out):
+        text = page.read_text(encoding="utf-8")
+        assert '<link rel="stylesheet" href="/Another-Name/site/style.css">' in text, page
+        for target in re.findall(r'(?:href|src)="(/[^"]*)"', text):
+            assert target.startswith("/Another-Name/"), f"{page.relative_to(out)}: {target}"
+        # (the guide's own words name the site, as they must inside the tool: not those)
+        frame = re.sub(r"<article.*?</article>", "", text, flags=re.S)
+        assert BASE not in frame and REPOSITORY not in frame, page
+    front = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="https://github.com/someone/Another-Name"' in front
+    assert 'href="https://github.com/someone/Another-Name/issues"' in front
+    assert 'content="https://someone.example/Another-Name/"' in front        # og:url
+    guide = (out / "guide" / "index.html").read_text(encoding="utf-8")
+    assert 'href="https://github.com/someone/Another-Name/blob/main/GUIDE.md"' in guide
 
 
 def test_the_download_box_offers_the_newest_release(site):

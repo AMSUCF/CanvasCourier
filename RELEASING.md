@@ -1,8 +1,8 @@
 # Making a release
 
 A release is a numbered version that people can download: a zip on the
-[releases page](https://github.com/AMSUCF/CanvasManager/releases), offered by
-the big yellow button on the [site](https://amsucf.github.io/CanvasManager/).
+[releases page](https://github.com/AMSUCF/CanvasCourier/releases), offered by
+the big yellow button on the [site](https://amsucf.github.io/CanvasCourier/).
 
 ## Once
 
@@ -153,7 +153,23 @@ python tools/site_art.py
 
 ## If the repository moves or is renamed
 
-Change `HOMEPAGE` and `RELEASES` in `courier/__init__.py`, and `url`,
-`baseurl`, `repository` and `source_url` in `_config.yml`; the tests check
-that the two agree. The addresses written out in `README.md`, `GUIDE.md` and
-this file need changing by hand.
+**The site follows by itself.** Nothing in `_config.yml` or in the site's
+pages says where the site lives: GitHub works that out from the repository
+it is building. (The addresses used to be written out there. Then the
+repository was renamed, every page went on asking for its stylesheet at the
+old address, and the site lost its look. Do not put `url`, `baseurl` or
+`repository` back into `_config.yml`; the tests refuse them.)
+
+The site's *old* address stops working, though: GitHub forwards the old
+address of a repository, but not of its site.
+
+**The tool's own copy needs changing by hand**, because a downloaded copy
+cannot ask anyone where its home is:
+
+1. `HOMEPAGE` and `RELEASES` in `courier/__init__.py`.
+2. The addresses written out in `README.md`, `GUIDE.md` and this file.
+3. A new release, so that the download carries the new addresses.
+   Releases already downloaded keep the old ones: their link to the
+   releases page still arrives, their link to the site does not.
+
+`tests/test_site.py` checks that the three places in step 1 and 2 agree.

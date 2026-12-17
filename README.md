@@ -11,13 +11,13 @@ No API token: you sign in to Canvas in an ordinary browser window, and the
 tool works as you while it is running. The sign-in is held in memory only
 and written nowhere, unless you tick **Stay signed in**.
 
-**The site, with pictures: <https://amsucf.github.io/CanvasManager/>**
+**The site, with pictures: <https://amsucf.github.io/CanvasCourier/>**
 
 ## Get it
 
 Download the newest zip from the
-[site](https://amsucf.github.io/CanvasManager/#download) or the
-[releases page](https://github.com/AMSUCF/CanvasManager/releases), and unzip
+[site](https://amsucf.github.io/CanvasCourier/#download) or the
+[releases page](https://github.com/AMSUCF/CanvasCourier/releases), and unzip
 it somewhere you will find it again.
 
 You need **Python 3.11 or newer** and **Chrome or Edge**.
@@ -35,7 +35,7 @@ straight away, with a sample course, *BASK 101: Underwater Basket Weaving*,
 ready to poke.
 
 **Read [GUIDE.md](GUIDE.md)** for the tour. It is also on the page itself,
-under *The Guide*, and [on the site](https://amsucf.github.io/CanvasManager/guide/).
+under *The Guide*, and [on the site](https://amsucf.github.io/CanvasCourier/guide/).
 
 ## How it treats your Canvas course
 
@@ -55,7 +55,7 @@ This is new. Everything it does is exercised by its tests against a pretend
 Canvas, which is only as good as its author's understanding of the real
 one. **Try it on a sandbox course before a live one**, and expect to find
 something the pretend Canvas got wrong. When you do,
-[say so here](https://github.com/AMSUCF/CanvasManager/issues): that is how
+[say so here](https://github.com/AMSUCF/CanvasCourier/issues): that is how
 the pretend Canvas gets better.
 
 Course Courier is not made by, or connected with, Instructure, the makers of

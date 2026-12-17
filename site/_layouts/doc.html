@@ -43,10 +43,10 @@ try { if (localStorage.getItem('course-courier-calm') === '1') document.document
     <span aria-hidden="true">[</span>
     <a href="{{ '/' | relative_url }}">&lt;&lt; The front page</a><span aria-hidden="true">|</span>
     <a href="{{ '/#download' | relative_url }}">Download</a><span aria-hidden="true">|</span>
-    <a href="{{ site.source_url }}">GitHub &gt;&gt;</a>
+    <a href="{{ site.github.repository_url }}">GitHub &gt;&gt;</a>
     <span aria-hidden="true">]</span>
   </div>
-  <p>This page is <a href="{{ site.source_url }}/blob/main/{{ page.path }}"><code>{{ page.path }}</code></a> from the tool's own folder, dressed up.</p>
+  <p>This page is <a href="{{ site.github.repository_url }}/blob/main/{{ page.path }}"><code>{{ page.path }}</code></a> from the tool's own folder, dressed up.</p>
 </footer>
 </body>
 </html>

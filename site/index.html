@@ -50,7 +50,7 @@ try { if (localStorage.getItem('course-courier-calm') === '1') document.document
 <nav class="navbar" aria-label="This site">
   <a class="btn" href="{{ '/guide/' | relative_url }}">The Guide</a>
   <a class="btn" href="{{ '/changes/' | relative_url }}">What's new</a>
-  <a class="btn" href="{{ site.source_url }}">GitHub</a>
+  <a class="btn" href="{{ site.github.repository_url }}">GitHub</a>
   <button class="btn quiet" type="button" id="calm" aria-pressed="false">Calm mode: off</button>
 </nav>
 <hr class="rule">
@@ -135,7 +135,7 @@ ten reeds by ten,
         <li><h4>Some things stay in Canvas.</h4>
           <p>Quizzes, announcements, groups, external tools and grades are not read or touched.</p></li>
         <li class="uc"><h4>It is new, so practise first.</h4>
-          <p>Try it on an empty practice course before one with students in it. If something comes out wrong, <a href="{{ site.source_url }}/issues">say so here</a>.</p></li>
+          <p>Try it on an empty practice course before one with students in it. If something comes out wrong, <a href="{{ site.github.repository_url }}/issues">say so here</a>.</p></li>
       </ul>
     </div>
   </section>
@@ -182,7 +182,7 @@ ten reeds by ten,
     <a href="{{ '/guide/' | relative_url }}">&lt;&lt; The Guide</a><span aria-hidden="true">|</span>
     <a href="{{ '/format/' | relative_url }}">Every setting, explained</a><span aria-hidden="true">|</span>
     <a href="{{ '/changes/' | relative_url }}">What's new</a><span aria-hidden="true">|</span>
-    <a href="{{ site.source_url }}">GitHub &gt;&gt;</a>
+    <a href="{{ site.github.repository_url }}">GitHub &gt;&gt;</a>
     <span aria-hidden="true">]</span>
   </div>
   <p>Course Courier is not made by, or connected with, Instructure, the makers of Canvas.</p>
